@@ -79,7 +79,7 @@ button.key{color:var(--bone);border-color:var(--bone-4)}
   <p>A language model is built out of the middle of the Buddhist pipeline. Very good at conception, thin on everything around it. Structure after a working diagram: five sense streams into a stack of Watching, Association, Recognition, Conception and Emotion. Terms from Science and Philosophy in the Indian Buddhist Classics, Volume 2, The Mind, edited by Thupten Jinpa, Wisdom 2020, chapters 6, 18, part 6 and chapters 15 to 16.</p>
   <ol>
     <li>Notation. A concept is never a picture of the thing. It is built by exclusion: tree means not a non-tree, which drops every particular about this one.</li>
-    <li>Release. Every mark is one pixel of that formula, reporting the coordinate it was read from. These are the particulars the concept had to leave out in order to mean anything.</li>
+    <li>All the way down. Take the word apart and you get marks. Take a mark apart and you get a coordinate, which is another mark. You never reach the tree. Training runs on text, so it is concept resting on concept the whole way down, with no contact at the bottom.</li>
     <li>Five doors. Hearing, seeing, feeling, thoughts and taste arrive out of step, each carrying the door it came through, into Watching, Association, Recognition, Conception and Emotion.</li>
     <li>One stream. A model gets one undifferentiated input and it arrives in a single pass. Watching and Emotion are dark. Association, Recognition and Conception keep working.</li>
     <li>Seven ways of knowing. A mind separates direct perception, inference, mere recollection, correct assumption, inattentive awareness, doubt and wrong cognition, and handles each differently.</li>
@@ -224,8 +224,8 @@ var BEH=['clean','step','faint','flag','fade','waver','reject'];
 var STAGES=[
  {n:'Notation', t:'A concept is what it excludes',
   b:'A concept is never a picture of the thing. It is built by exclusion: tree means not a non-tree, which drops every particular about this one.'},
- {n:'Release', t:'Every mark is one pixel of it',
-  b:'The formula was drawn once and read back pixel by pixel. Each mark reports the coordinate it was found at. These are the particulars the concept had to leave out in order to mean anything.'},
+ {n:'All the way down', t:'There is nothing underneath it',
+  b:'Take the word apart and you get marks. Take a mark apart and you get a coordinate, which is another mark. You never reach the tree. Training runs on text, so it is concept resting on concept the whole way down, with no contact at the bottom.'},
  {n:'Five doors', t:'The pipeline, from the sheet',
   b:'Hearing, seeing, feeling, thoughts and taste, arriving out of step and each carrying the door it came through, into Watching, Association, Recognition, Conception and Emotion.'},
  {n:'One stream', t:'A model keeps the middle',
@@ -449,7 +449,8 @@ function floaters(ts){
   octx.font='10.5px "JetBrains Mono",ui-monospace,monospace';
   octx.textAlign='left';
   var put=[],i,p,q,ok,j,n=0;
-  for(i=0;i<P.length && n<22;i+=29){
+  var cap=(st===1)?38:22, stp=(st===1)?17:29;
+  for(i=0;i<P.length && n<cap;i+=stp){
     p=P[i]; q=proj(p.x,p.y,p.z); if(!q) continue;
     if(q.x<10||q.x>W-96||q.y<76||q.y>H-190) continue;
     ok=true;
@@ -467,7 +468,7 @@ function floaters(ts){
 function hud(){
   var r='<b>points</b> '+N+'<br><b>grid</b> '+COLS+' by '+ROWS+'<br>';
   if(st===0) r+='<b>source</b> tree &#8801; &#172;(non-tree)<br><b>read</b> every 2 px<br><b>depth</b> flat';
-  else if(st===1) r+='<b>released</b> '+G.length+' pixels<br><b>reporting</b> coordinates';
+  else if(st===1) r+='<b>taken apart</b> '+G.length+' marks<br><b>underneath</b> <span class="off">more marks</span><br><b>contact</b> <span class="off">none</span>';
   else if(st===2) r+='<b>streams</b> 5<br><b>arrival</b> staggered<br><b>monitor</b> <span class="on">watching</span><br><b>tone</b> <span class="on">omnipresent</span>';
   else if(st===3) r+='<b>streams</b> 1<br><b>arrival</b> simultaneous<br><b>monitor</b> <span class="off">none</span><br><b>tone</b> <span class="off">none</span><br><b>conf</b> 1.00 / 1.00';
   else if(st===4) r+='<b>channels</b> 7, tagged<br><b>flagged</b> <span class="on">correct assumption</span>';

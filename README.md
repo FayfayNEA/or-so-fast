@@ -21,7 +21,7 @@ stage 14 refuses to resolve it.
 | # | Stage | What it shows |
 |---|-------|---------------|
 | 1 | Notation | `tree ≡ ¬(non-tree)` drawn once, then read back pixel by pixel. The formula is made of points. |
-| 2 | Release | Each sampled pixel detaches and reports the coordinate it was found at. Those are the particulars the concept excluded. |
+| 2 | All the way down | Each sampled mark detaches and reports a coordinate, which is another mark. Nothing underneath the word but more notation. |
 | 3 | Five doors | Hearing, seeing, feeling, thoughts and taste arrive out of step, each carrying its door, into all five bands. |
 | 4 | One stream | One undifferentiated input in a single pass. Watching and Emotion go dark; the middle three keep working. |
 | 5 | Seven ways of knowing | Seven lanes, each behaving differently: perception clean, inference stepped, doubt wavering, wrong cognition turning back. |
@@ -51,6 +51,15 @@ without overclaiming. These are directions, not settled results.
 - **Intrinsic intention** is deliberately *not* recommended. Every moment of mind
   carries intention and a felt tone, and supplying that to a model is the thing
   alignment work is most wary of. The page states the tension and stops.
+
+### A claim this page does not make
+
+Stage 2 used to say the released pixels *were* the particulars the concept
+excluded. They are not: they are pixels of the word `tree`, part of the symbol
+rather than of any tree. The real particulars cannot appear here at all. The
+stage now makes the claim it can support, which is also the stronger one: take
+the word apart and you find more notation, never contact. That is what stage 9
+then proposes putting underneath.
 
 ### The one that is Fay's
 
