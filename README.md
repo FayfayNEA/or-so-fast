@@ -13,7 +13,10 @@ diagram: five sense streams feeding a stack of **Watching**, **Association**,
 **Recognition**, **Conception** and **Emotion**. Three of the four gaps are
 already rows in that stack.
 
-## The nine stages
+## The fourteen stages
+
+Two movements. Stages 1 to 8 diagnose, stages 9 to 13 say what to change, and
+stage 14 refuses to resolve it.
 
 | # | Stage | What it shows |
 |---|-------|---------------|
@@ -23,9 +26,45 @@ already rows in that stack.
 | 4 | One stream | One undifferentiated input in a single pass. Watching and Emotion go dark; the middle three keep working. |
 | 5 | Seven ways of knowing | Seven lanes, each behaving differently: perception clean, inference stepped, doubt wavering, wrong cognition turning back. |
 | 6 | One voice | All seven collapse into one channel at one brightness. Correct assumption becomes unrecoverable. |
-| 7 | Vigilance | Two objects of attention side by side. The left one has a watcher in its own orbit that pulls drift back; the right has none. |
-| 8 | Two fans | From the top left of the sheet. Seven lines with a stagger, three with none. |
-| 9 | The caveat | It does not resolve. |
+| 7 | Vigilance | Two objects of attention. The left has a watcher in its own orbit that pulls drift back; the right has none. |
+| 8 | Two fans | From the sheet. Seven lines with a stagger, three with none. |
+| 9 | Grounding | The formula lying flat as a plane, fed by a volume of perception underneath. A model has the plane and not the volume. |
+| 10 | Provenance | Four tagged streams: seen in the input, inferred, recalled from training, guessed. |
+| 11 | A live monitor | A probe sliding along the generation, reading it as it runs rather than checking at the end. |
+| 12 | Collateral | Edit the idea and all seven relations come loose. Intact: 0 of 7. |
+| 13 | One connection | Edit one relation and the other six stand. Intact: 6 of 7. The centrepiece. |
+| 14 | The caveat | It does not resolve. |
+
+## What it argues should change
+
+Each gap in the Buddhist account is matched to a real research direction, named
+without overclaiming. These are directions, not settled results.
+
+- **Grounding** for the missing direct perception: multimodal and embodied
+  pretraining, learning from sensors, video and action before language. Whether
+  it removes hallucination is contested.
+- **Provenance and calibration** for the sevenfold typology: per-claim source
+  tags with different handling and abstention per tag. Calibration, selective
+  prediction and retrieval attribution exist; per-claim tagging does not.
+- **Continuous monitoring** for vigilance: probes reading activations during
+  generation, and process supervision over outcome supervision.
+- **Intrinsic intention** is deliberately *not* recommended. Every moment of mind
+  carries intention and a felt tone, and supplying that to a model is the thing
+  alignment work is most wary of. The page states the tension and stops.
+
+### The one that is Fay's
+
+**Fix the connection, not the idea.** Current editing methods change a fact and
+the neighbours move with it, because features share neurons rather than
+occupying their own. So there is no clean handle on a single idea: you take the
+node and everything attached to it. The proposal is to repair one relation and
+leave the rest of that idea's relations standing.
+
+It lines up with the reading. Under apoha there is no entity behind a concept to
+edit, only the exclusions, so a *relation* is the only thing there is to repair.
+And it lines up with the engineering: separating features into a sparse basis is
+precisely what would make a single relation addressable. Stages 12 and 13 are
+that claim, shown rather than asserted.
 
 ## Controls
 
