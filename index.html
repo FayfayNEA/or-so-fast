@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Or So Fast It Doesn't Matter</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif:ital@0;1&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* One screen. A single particle field that rearranges from one idea into the next.
    Ink ground, light as the only material. Text sits on frosted plates over the field. */
@@ -31,7 +31,7 @@ body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--body);fo
 .plate{position:fixed;z-index:2;background:var(--glass);-webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);border:1px solid var(--hair)}
 
 /* telemetry */
-#hud{top:calc(14px + env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));padding:12px 14px;font-size:12px;line-height:1.75;color:var(--bone-3);pointer-events:none;font-variant-numeric:tabular-nums;max-width:17rem}
+#hud{position:fixed;z-index:2;top:calc(18px + env(safe-area-inset-top,0px));left:max(18px,env(safe-area-inset-left,0px));font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.04em;line-height:1.9;color:var(--bone-3);pointer-events:none;text-shadow:0 0 10px rgba(7,7,10,0.95),0 0 3px rgba(7,7,10,1);max-width:19rem}
 #hud b{font-weight:400;color:var(--bone-2)}
 #hud .on{color:var(--bone)}
 #hud .off{color:var(--bone-4)}
@@ -60,7 +60,7 @@ button.key{color:var(--bone);border-color:var(--bone-4)}
 
 <canvas id="over" aria-hidden="true"></canvas>
 
-<div class="plate" id="hud"></div>
+<div id="hud"></div>
 
 <div class="plate" id="card">
   <p class="meta"><span id="num">01 / 14</span><span class="nm" id="name">Notation</span></p>
@@ -109,15 +109,17 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var W=0,H=0,CX=0,CY=0,SC=1,FOV=900,ay=0,ax=-0.10,ayU=0,axU=-0.10,drag=false,lx=0,ly=0,moved=0;
 
 function fit(){
-  var d=Math.min(2,window.devicePixelRatio||1), r=cv.getBoundingClientRect();
+  var dp=Math.min(2,window.devicePixelRatio||1), r=cv.getBoundingClientRect();
+  SDPR=Math.min(1.5,dp);
   W=Math.max(1,r.width); H=Math.max(1,r.height);
-  cv.width=Math.round(W*d); cv.height=Math.round(H*d);
-  ctx.setTransform(d,0,0,d,0,0);
-  ov.width=Math.round(W*d); ov.height=Math.round(H*d);
-  octx.setTransform(d,0,0,d,0,0);
+  cv.width=Math.round(W*SDPR); cv.height=Math.round(H*SDPR);
+  ctx.setTransform(SDPR,0,0,SDPR,0,0);
+  ov.width=Math.round(W*dp); ov.height=Math.round(H*dp);
+  octx.setTransform(dp,0,0,dp,0,0);
   CX=W/2; CY=H/2;
   SC=Math.max(0.42,Math.min(W/1180,H/720));
   FOV=900;
+  gridFit();
 }
 function proj(x,y,z){
   x*=SC; y*=SC; z*=SC;
@@ -135,21 +137,6 @@ function tone(k){
   if(k<0.5){var u=k*2; return [FAR[0]+(MID[0]-FAR[0])*u, FAR[1]+(MID[1]-FAR[1])*u, FAR[2]+(MID[2]-FAR[2])*u];}
   var u=(k-0.5)*2; return [MID[0]+(NEAR[0]-MID[0])*u, MID[1]+(NEAR[1]-MID[1])*u, MID[2]+(NEAR[2]-MID[2])*u];
 }
-function dot(x,y,z,a,sz){
-  var q=proj(x,y,z); if(!q) return null;
-  if(q.x<-40||q.x>W+40||q.y<-40||q.y>H+40) return q;
-  var k=Math.max(0,Math.min(1,(q.d-0.60)/0.78));
-  var c=tone(k), al=a*(0.26+0.74*k);
-  if(al<=0.012) return q;
-  ctx.fillStyle='rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(al>1?1:al).toFixed(3)+')';
-  var s=(sz||1)*(0.72+k*1.05);
-  ctx.fillRect(q.x,q.y,s,s);
-  if(k>0.34){                                   /* halo: overlapping points read as light */
-    ctx.fillStyle='rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(al*0.16).toFixed(3)+')';
-    ctx.fillRect(q.x-s*0.8,q.y-s*0.8,s*2.6,s*2.6);
-  }
-  return q;
-}
 function label(x,y,z,txt,bright){
   var q=proj(x,y,z); if(!q) return;
   if(q.x<4||q.x>W-4||q.y<4||q.y>H-4) return;
@@ -160,20 +147,52 @@ function label(x,y,z,txt,bright){
 
 /* ---------- the field ---------- */
 var N=0,P=[],G=[],GX=1,GY=1;
-var OW=1400, OH=360, GK=0.70;
+/* the field is drawn as characters on a grid, not as points.
+   Digits only: every font has them, so a cell can never fall back to tofu. */
+var DIG=['1','7','4','3','2','5','6','9','0','8'];
+var FS=14,CW=9,CH=15,COLS=0,ROWS=0,dens=null,dep=null,jit=null,buck=null,chr=null;
+var atlas=null,ACW=0,ACH=0,SDPR=1;
+/* Glyph rasterising, not script, was the cost: thousands of semi-transparent
+   fillText calls per frame starve the compositor. Draw each digit once per
+   colour bucket into an atlas, then blit cells from it. */
+function buildAtlas(){
+  ACW=Math.max(1,Math.ceil(CW*SDPR)); ACH=Math.max(1,Math.ceil(CH*SDPR));
+  atlas=document.createElement('canvas');
+  atlas.width=ACW*DIG.length; atlas.height=ACH*24;
+  var a=atlas.getContext('2d');
+  a.textBaseline='top'; a.textAlign='left';
+  a.font='500 '+(FS*SDPR).toFixed(1)+'px "JetBrains Mono",ui-monospace,monospace';
+  for(var b=0;b<24;b++){
+    var kb=(b/4)|0, wb=b%4, c=tone(kb/5), al=0.34+((wb+0.5)/4)*0.66;
+    a.fillStyle='rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+al.toFixed(3)+')';
+    for(var g2=0;g2<DIG.length;g2++) a.fillText(DIG[g2], g2*ACW, b*ACH);
+  }
+}
+function gridFit(){
+  FS = W<620?8:(W<1000?9.5:11);
+  CW = FS*0.60; CH = FS*1.10;
+  COLS = Math.ceil(W/CW)+1; ROWS = Math.ceil(H/CH)+1;
+  var n=COLS*ROWS;
+  dens=new Float32Array(n); dep=new Float32Array(n); jit=new Uint8Array(n);
+  buck=new Uint8Array(n); chr=new Uint8Array(n);
+  for(var i=0;i<n;i++) jit[i]=(Math.random()*3)|0;
+  buildAtlas();
+}
+var OW=1000, OH=520, GK=1.00;
 function sampleFormula(cap){
-  var TXT='tree \u2261 \u00ac(non-tree)';
+  /* two lines: one long line can only ever be a few character rows tall */
+  var L1='tree \u2261', L2='\u00ac(non-tree)';
   var o=document.createElement('canvas'); o.width=OW; o.height=OH;
   var c=o.getContext('2d');
   c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle';
-  /* fit the string to the sampling canvas, or it clips and samples a blob */
   c.font='400 200px "Geist",system-ui,sans-serif';
-  var m=c.measureText(TXT).width||1;
-  var fs=Math.min(200*((OW-60)/m), OH*0.62);
+  var m=Math.max(c.measureText(L1).width,c.measureText(L2).width)||1;
+  var fs=Math.min(200*((OW-70)/m), OH*0.40);
   c.font='400 '+fs.toFixed(1)+'px "Geist",system-ui,sans-serif';
-  c.fillText(TXT,OW/2,OH/2);
+  c.fillText(L1,OW/2,OH*0.29);
+  c.fillText(L2,OW/2,OH*0.71);
   var d=c.getImageData(0,0,OW,OH).data, raw=[];
-  for(var y=0;y<OH;y+=3)for(var x=0;x<OW;x+=3){
+  for(var y=0;y<OH;y+=2)for(var x=0;x<OW;x+=2){
     if(d[(y*OW+x)*4+3]>120) raw.push([(x-OW/2)*GK,(y-OH/2)*GK]);
   }
   /* never sample more pixels than there are particles, or only a slice gets used */
@@ -355,24 +374,36 @@ function step(dt,ts){
 
 function draw(ts){
   ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle=(reduce||wipe>0)?'#07070a':'rgba(7,7,10,0.26)';
+  ctx.fillStyle='#07070a';
   ctx.fillRect(0,0,W,H);
-  if(wipe>0) wipe--;
-  ctx.globalCompositeOperation='lighter';
-  var i,p,q,sz;
+
+  /* accumulate the scene into the character grid: density picks the digit,
+     and whichever point is nearest in a cell decides its colour */
+  var i,p,q,cx,cy,idx,k;
+  dens.fill(0); dep.fill(0);
   for(i=0;i<P.length;i++){
-    p=P[i];
-    sz=1.25;
-    if(st===4||st===5){
-      var ln=(st===5)?3:(i%7);
-      if(BEH[ln]==='faint') sz=1.0;
-      if(BEH[ln]==='flag') sz=1.55;
-    }
-    dot(p.x,p.y,p.z,0.50,sz);
+    p=P[i]; q=proj(p.x,p.y,p.z); if(!q) continue;
+    cx=(q.x/CW)|0; cy=(q.y/CH)|0;
+    if(cx<0||cy<0||cx>=COLS||cy>=ROWS) continue;
+    idx=cy*COLS+cx;
+    dens[idx]+=1;
+    k=(q.d-0.60)/0.78; k=k<0?0:(k>1?1:k);
+    if(k>dep[idx]) dep[idx]=k;
   }
-  ctx.globalCompositeOperation='source-over';
+  var w,ri,kb,wb;
+  for(idx=0;idx<dens.length;idx++){
+    if(dens[idx]<1) continue;
+    w=dens[idx]/7; if(w>1) w=1;
+    ri=((w*(DIG.length-1))|0)+jit[idx]-1;
+    if(ri<0) ri=0; else if(ri>=DIG.length) ri=DIG.length-1;
+    kb=(dep[idx]*5)|0; if(kb>5) kb=5;
+    wb=(w*3.99)|0;
+    ctx.drawImage(atlas, ri*ACW, (kb*4+wb)*ACH, ACW, ACH,
+                  (idx%COLS)*CW, ((idx/COLS)|0)*CH, CW, CH);
+  }
+
   octx.clearRect(0,0,W,H);
-  octx.font='11.5px "Geist",system-ui,sans-serif';
+  octx.font='11.5px "JetBrains Mono",ui-monospace,monospace';
   octx.textAlign='center'; octx.textBaseline='middle';
 
   floaters(ts);
@@ -415,7 +446,7 @@ function floatVal(p,i){
 }
 function floaters(ts){
   if(st===13) return;
-  octx.font='9.5px "Geist",system-ui,sans-serif';
+  octx.font='10.5px "JetBrains Mono",ui-monospace,monospace';
   octx.textAlign='left';
   var put=[],i,p,q,ok,j,n=0;
   for(i=0;i<P.length && n<22;i+=29){
@@ -434,8 +465,8 @@ function floaters(ts){
 
 /* ---------- readout ---------- */
 function hud(){
-  var r='<b>points</b> '+N+'<br>';
-  if(st===0) r+='<b>source</b> tree &#8801; &#172;(non-tree)<br><b>read</b> every 3 px<br><b>depth</b> flat';
+  var r='<b>points</b> '+N+'<br><b>grid</b> '+COLS+' by '+ROWS+'<br>';
+  if(st===0) r+='<b>source</b> tree &#8801; &#172;(non-tree)<br><b>read</b> every 2 px<br><b>depth</b> flat';
   else if(st===1) r+='<b>released</b> '+G.length+' pixels<br><b>reporting</b> coordinates';
   else if(st===2) r+='<b>streams</b> 5<br><b>arrival</b> staggered<br><b>monitor</b> <span class="on">watching</span><br><b>tone</b> <span class="on">omnipresent</span>';
   else if(st===3) r+='<b>streams</b> 1<br><b>arrival</b> simultaneous<br><b>monitor</b> <span class="off">none</span><br><b>tone</b> <span class="off">none</span><br><b>conf</b> 1.00 / 1.00';
@@ -540,7 +571,7 @@ function loop(ts){
   requestAnimationFrame(loop);
 }
 function boot(){
-  fit(); N=(W<620?2200:(W<1000?3200:4200)); sampleFormula(N); makeField(); show();
+  fit(); N=(W<620?5000:(W<1000?9000:14000)); sampleFormula(N); makeField(); show();
   if(reduce){ ay=ayU; ax=axU; for(var i=0;i<140;i++) step(16,i*16); draw(1000); }
   else requestAnimationFrame(loop);
 }

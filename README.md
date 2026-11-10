@@ -82,8 +82,11 @@ applied here.
 - **An empty, exact frame holding a dense field,** per the note about Tibetan
   Buddhism and emptiness, which happens to be the subject.
 - **Depth is the only thing colour encodes.** Far is cold and dim, near is violet
-  then white. This is light accumulating from overlapping points, not a gradient
-  fill.
+  then white. No gradient fill anywhere: colour is quantised into buckets and
+  carried by the glyphs themselves.
+- **Monospace is used for the field and the scene telemetry only,** because an
+  ASCII grid cannot align without it. Interface text, the card and the buttons,
+  stays Geist. The rule against mono micro labels is about chrome, not artwork.
 - **Frosted plates** over the live field for the readout and the walkthrough
   card, after the TeaTimer reference.
 - **No gradients, no monospace or uppercase micro labels, no middle dots, no em
@@ -97,13 +100,31 @@ rules. Geist is used for body, labels and in-scene type because it reads as hers
 and is open; Instrument Serif carries the display line. "Deliver in Figma, not
 HTML" is a Very delivery rule and this project is a web page by request.
 
+## How it renders
+
+The field is **ASCII art made of digits**, not points. Each frame the 3D scene is
+projected into a character grid; a cell's density picks its digit from
+`1 7 4 3 2 5 6 9 0 8`, and whichever point is nearest in that cell decides its
+colour. Digits only, so a cell can never fall back to tofu whatever font loads.
+
+Glyphs are blitted from a pre-rendered atlas: each digit is drawn once per colour
+bucket (6 depth levels by 4 density levels) into an offscreen canvas, and the
+frame is `drawImage` calls rather than thousands of `fillText` calls. The scene
+canvas caps its backing store at 1.5x device pixels; the overlay keeps full
+resolution for the labels.
+
 ## Known
 
-- Labels draw to a separate overlay canvas. The particle layer is cleared only
-  partially each frame to leave trails, which burns text in if it is drawn there.
-- The glyph sampler fits the string to its own canvas and decimates to the
+- Labels draw to a separate overlay canvas. The scene layer is cleared opaque,
+  but the overlay must be, or text burns in.
+- The glyph sampler fits two lines to its own canvas and decimates to the
   particle count, so the formula never clips and never samples more points than
-  there are particles to place.
+  there are particles to place. One long line can only ever be a few character
+  rows tall, which is why it is set in two.
+- **Measuring frame rate from a hidden Browser pane gives 1 to 2 fps.** A hidden
+  pane runs the page as a background page and throttles rAF. Measured with the
+  pane visible it runs at over 120 fps, and the frame callback costs about 3 ms.
+  Check `document.hidden` before believing a timing number from there.
 
 ## Still to come
 
