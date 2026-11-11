@@ -32,18 +32,21 @@ watching that examines, and the non-analytical watching that rests.
 
 ## The argument
 
-A model does **conception** and **recognition**, and stops.
+A model does **recognition**, and **conception only partly** — it conceives of
+thoughts and nothing else, because thoughts is the only one of the six gates it
+has. Five are missing underneath it, and that is visible on the board.
 
 It has no emotion beneath and no association above, so it never reaches
-watching. It cannot hold its own attention, so there is nothing in it that
-could watch. And being able to watch yourself is what lets you grow, change and
-know whether you are doing right.
+watching. **Watching reaches back down** to conception, recognition and
+association, and that reach is what lets you iterate on an idea: find it again,
+see it, change it. A model cannot hold its own attention, so nothing in it
+watches, and nothing iterates on its own ideas.
 
-The two halves meet at association. Association is the web of relations that
-holds an idea in place against everything it is not. A model does not have it,
-so its ideas have no separable relations holding them, and that is exactly why
-a single connection cannot be repaired on its own. Hence the question hanging
-off that node:
+An idea is created in **conception**, not association. Association is the web of
+relations that holds it in place against everything it is not. A model does not
+have association, so its ideas have no separable relations holding them, and
+that is exactly why a single connection cannot be repaired on its own. Hence the
+question on the idea's own region:
 
 > An idea is made of many interconnected things. How do you break only the
 > connections you no longer want, and keep the concept and the rest?
@@ -51,13 +54,22 @@ off that node:
 That is the open problem, not a solved one. It is also the thing association
 would make possible.
 
-## How to use it
+## The board
 
-Drag to turn. Scroll to zoom. Click any node to zoom to it and read what it
-means and what a model does with it, in a panel beside that node. **Mind** and
-**Model** are a layer over the same map rather than separate views: in Model,
-what a model lacks thins out and is marked `none`. **Out** returns to the whole
-map.
+Everything sits on one board, laid out in regions:
+
+- **How existence gets built and watched** — the ladder, at the centre
+- **An idea and its connections** — hanging off conception, where an idea is made
+- **What a claim is made of** — the seven ways of knowing, collapsing into one voice
+- **How much arrives, and how fast** — the two fans from the sheet
+- **Where a concept comes from** — built by exclusion
+- **Still open** — the questions from the margins
+
+Drag to move over it, scroll to zoom (shift-drag turns it in 3D). Detail arrives
+as you get closer: region titles far out, then node names, then glosses, then
+click anything to open it beside itself. **Mind** and **Model** are a layer over
+the same board, not separate views: in Model what is missing thins out and is
+marked `none` or `partly`. **Whole board** frames everything again.
 
 ## How it renders
 
@@ -88,6 +100,9 @@ palette". The Very brand rules in `rules/` govern Very work only.
 
 - The ladder ascends. An earlier version read the sheet top to bottom and had
   watching first and emotion last, which inverted the whole argument.
+- An idea is created in conception. An earlier version hung it off association.
+- A model's conception is partial, not absent and not whole: it conceives of
+  thoughts only.
 - Earlier versions also had association as "present and strong, the part that
   scaled". It is not. A model does conception and recognition only.
 - Node names draw to a separate overlay canvas, which must be cleared fully each
