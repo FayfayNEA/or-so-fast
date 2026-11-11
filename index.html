@@ -7,92 +7,75 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-/* One screen. A single particle field that rearranges from one idea into the next.
-   Ink ground, light as the only material. Text sits on frosted plates over the field. */
+/* One map. The ladder ascends: the gates feed emotion, emotion feeds conception,
+   conception allows recognition, recognition allows association, and watching sees all of it.
+   Nothing advances. You turn it, zoom it, and open a node to read it in place. */
 :root{
-  --ink:#07070a;
-  --bone:#e7e1d3;
-  --bone-2:#b5afa2;
-  --bone-3:#7b766e;
-  --bone-4:#46433e;
-  --hair:#1c1c22;
-  --glass:rgba(9,9,12,0.72);
+  --ink:#07070a; --bone:#e7e1d3; --bone-2:#b5afa2; --bone-3:#7b766e; --bone-4:#46433e;
+  --hair:#1c1c22; --glass:rgba(9,9,12,0.80);
   --display:"Instrument Serif",Georgia,"Times New Roman",serif;
   --body:"Geist","Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,monospace;
   color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--body);font-size:16px;line-height:1.5;font-weight:300;-webkit-font-smoothing:antialiased;overflow:hidden}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;z-index:0}
-#over{position:fixed;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+#scene,#over{position:fixed;inset:0;width:100%;height:100%;display:block}
+#scene{z-index:0;cursor:grab;touch-action:none}
 #scene:active{cursor:grabbing}
+#over{z-index:1;pointer-events:none}
 
-.plate{position:fixed;z-index:2;background:var(--glass);-webkit-backdrop-filter:blur(10px) saturate(115%);backdrop-filter:blur(10px) saturate(115%);border:1px solid var(--hair)}
-
-/* telemetry */
-#hud{position:fixed;z-index:2;top:calc(18px + env(safe-area-inset-top,0px));left:max(18px,env(safe-area-inset-left,0px));font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.04em;line-height:1.9;color:var(--bone-3);pointer-events:none;text-shadow:0 0 10px rgba(7,7,10,0.95),0 0 3px rgba(7,7,10,1);max-width:19rem}
+#hud{position:fixed;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));left:max(18px,env(safe-area-inset-left,0px));
+  font-family:var(--mono);font-size:12px;letter-spacing:.04em;line-height:1.9;color:var(--bone-3);
+  pointer-events:none;text-shadow:0 0 10px rgba(7,7,10,.95),0 0 3px rgba(7,7,10,1);max-width:20rem}
 #hud b{font-weight:400;color:var(--bone-2)}
-#hud .on{color:var(--bone)}
-#hud .off{color:var(--bone-4)}
+#hud .on{color:var(--bone)} #hud .off{color:var(--bone-4)}
 
-/* the walkthrough */
-#card{left:max(14px,env(safe-area-inset-left,0px));right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:18px 20px 16px;max-width:none}
-.meta{display:flex;align-items:baseline;gap:14px;margin:0 0 8px;font-size:12px;color:var(--bone-4);font-variant-numeric:tabular-nums}
-.meta .nm{color:var(--bone-3)}
-#title{font-family:var(--display);font-weight:400;font-size:clamp(26px,4.4vw,46px);line-height:1.06;margin:0 0 10px;color:var(--bone);text-wrap:balance}
-#body{margin:0;color:var(--bone-2);font-size:clamp(15px,1.5vw,18px);line-height:1.5;max-width:92ch}
-.nav{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
-button{appearance:none;background:transparent;border:1px solid var(--hair);color:var(--bone-3);font-family:inherit;font-size:14px;padding:8px 18px;cursor:pointer}
-button:hover:not(:disabled){color:var(--bone);border-color:var(--bone-4)}
-button:disabled{opacity:.34;cursor:not-allowed}
+/* the only interface: a mode switch and a way back out */
+#bar{position:fixed;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));right:max(18px,env(safe-area-inset-right,0px));display:flex;gap:8px}
+button{appearance:none;background:rgba(9,9,12,.7);border:1px solid var(--hair);color:var(--bone-3);
+  font-family:var(--body);font-size:13px;padding:7px 15px;cursor:pointer}
+button:hover{color:var(--bone);border-color:var(--bone-4)}
+button[aria-pressed="true"]{color:var(--bone);border-color:var(--bone-3)}
 button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
-button.key{color:var(--bone);border-color:var(--bone-4)}
-.hint{font-size:12px;color:var(--bone-4);margin-left:auto}
-@media (max-width:560px){ .hint{display:none} #card{padding:14px 15px 13px} }
 
-.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* a node opens beside itself, never across the bottom of the picture */
+#panel{position:fixed;z-index:4;max-width:min(27rem,calc(100vw - 36px));padding:16px 18px;
+  background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid var(--hair);opacity:0;transform:translateY(5px);transition:opacity .22s,transform .22s;pointer-events:none}
+#panel.on{opacity:1;transform:none;pointer-events:auto}
+#panel h2{font-family:var(--display);font-weight:400;font-size:26px;line-height:1.1;margin:0 0 2px}
+#panel .gl{font-family:var(--mono);font-size:11.5px;color:var(--bone-3);margin:0 0 12px}
+#panel p{margin:0 0 11px;color:var(--bone-2);font-size:15px;line-height:1.5}
+#panel .ai{border-top:1px solid var(--hair);padding-top:11px;margin:0;font-size:14px}
+#panel .ai b{font-weight:400;color:var(--bone)}
+#panel .has{color:var(--bone)} #panel .none{color:var(--bone-3)}
+#panel .x{position:absolute;top:8px;right:10px;background:none;border:0;color:var(--bone-4);padding:4px 7px;font-size:15px}
+
+#hint{position:fixed;z-index:3;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:max(18px,env(safe-area-inset-left,0px));
+  font-family:var(--mono);font-size:11.5px;color:var(--bone-4);pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="scene" aria-label="An interactive particle field that rearranges to show each stage of the argument. The full text of every stage is available below this canvas to screen readers."></canvas>
-
+<canvas id="scene" aria-label="A map of the mind as an ascending ladder, drawn in digits. The full text is below for screen readers."></canvas>
 <canvas id="over" aria-hidden="true"></canvas>
-
 <div id="hud"></div>
-
-<div class="plate" id="card">
-  <p class="meta"><span id="num">01 / 14</span><span class="nm" id="name">Notation</span></p>
-  <h1 id="title">A concept is what it excludes</h1>
-  <p id="body">A concept is never a picture of the thing. It is built by exclusion: tree means not a non-tree, which drops every particular about this one.</p>
-  <div class="nav">
-    <button id="prev" disabled>Back</button>
-    <button id="next" class="key">Next</button>
-    <button id="snd" aria-pressed="false">Sound off</button>
-    <span class="hint">Click the field to advance. Drag to turn it. Arrow keys work too.</span>
-  </div>
+<div id="bar">
+  <button id="bMind" aria-pressed="true">Mind</button>
+  <button id="bModel" aria-pressed="false">Model</button>
+  <button id="bOut">Out</button>
 </div>
+<div id="panel"><button class="x" id="pX" aria-label="Close">&#215;</button>
+  <h2 id="pT"></h2><p class="gl" id="pG"></p><div id="pB"></div><p class="ai" id="pA"></p></div>
+<div id="hint">Drag to turn. Scroll to zoom. Click any node.</div>
 
 <div class="sr">
-  <h2>Or so fast it doesn't matter</h2>
-  <p>A language model is built out of the middle of the Buddhist pipeline. Very good at conception, thin on everything around it. Structure after a working diagram: five sense streams into a stack of Watching, Association, Recognition, Conception and Emotion. Terms from Science and Philosophy in the Indian Buddhist Classics, Volume 2, The Mind, edited by Thupten Jinpa, Wisdom 2020, chapters 6, 18, part 6 and chapters 15 to 16.</p>
-  <ol>
-    <li>Notation. A concept is never a picture of the thing. It is built by exclusion: tree means not a non-tree, which drops every particular about this one.</li>
-    <li>All the way down. Take the word apart and you get marks. Take a mark apart and you get a coordinate, which is another mark. You never reach the tree. Training runs on text, so it is concept resting on concept the whole way down, with no contact at the bottom.</li>
-    <li>Five doors. Hearing, seeing, feeling, thoughts and taste arrive out of step, each carrying the door it came through, into Watching, Association, Recognition, Conception and Emotion.</li>
-    <li>One stream. A model gets one undifferentiated input and it arrives in a single pass. Watching and Emotion are dark. Association, Recognition and Conception keep working.</li>
-    <li>Seven ways of knowing. A mind separates direct perception, inference, mere recollection, correct assumption, inattentive awareness, doubt and wrong cognition, and handles each differently.</li>
-    <li>One voice. A model emits all seven at the same brightness. Correct assumption, being right without adequate grounds, becomes unrecoverable once the tag is gone.</li>
-    <li>Vigilance. On the left, vigilance sits in the background and pulls attention back when it drifts. On the right there is no watcher, and the drift runs until a check at the end.</li>
-    <li>Two fans. From the top left of the sheet: the human fan has more lines and a stagger between them, the model fan has fewer and none.</li>
-    <li>Grounding. Perception comes before concept, and a model is trained on text, which is concept already. The direction is learning from sensors, video and action before language. Whether that removes hallucination is unsettled, but on this reading it is where hallucination starts.</li>
-    <li>Provenance. The sevenfold typology as engineering: mark each claim seen in the input, inferred, recalled from training, or guessed, and let the model reason and abstain differently by tag. Calibration, selective prediction and retrieval attribution are the existing pieces, and none of them reaches per claim yet.</li>
-    <li>A live monitor. Vigilance is continuous, not a review at the end. The nearest real version is a probe reading activations while the model generates, and supervising the steps instead of only the answer.</li>
-    <li>Collateral. Change one fact in a model and its neighbours move with it. Features share the same neurons, so there is no clean handle on a single idea. Editing methods work and then ripple: nearby knowledge degrades, or the change fails to carry.</li>
-    <li>One connection. From the sheet: can we lose the relation and not the component itself. If an idea is nothing but its exclusions, the thing to repair is one relation, leaving every other relation to that idea standing. Separating features into a sparse basis is what would make that possible, and it is the open problem rather than a solved one.</li>
-    <li>The caveat. These steps belong to consciousness, which the authors hold is not reducible to matter. This page is a functional version of every step it says is missing, and none of it is watching anything.</li>
-  </ol>
+  <h1>Or so fast it doesn't matter</h1>
+  <p>A map of how existence gets built and watched, after a working diagram. The ladder ascends. Six gates feed emotion; emotion feeds conception; conception allows recognition; recognition allows association, which is what existence means; and watching sees all of it. A language model does conception and recognition and stops. It has no emotion beneath and no association above, so it never reaches watching, and watching yourself is what lets you grow, change and know whether you are doing right. Off association hangs the second question: an idea is made of many interconnected things, so how do you break only the connections you no longer want while keeping the concept and the rest?</p>
+  <p>Terms from Science and Philosophy in the Indian Buddhist Classics, Volume 2, The Mind, edited by Thupten Jinpa, Wisdom 2020.</p>
 </div>
 
 <script>
@@ -100,300 +83,172 @@ button.key{color:var(--bone);border-color:var(--bone-4)}
 var cv=document.getElementById('scene'); if(!cv) return;
 var ctx=cv.getContext('2d');
 var ov=document.getElementById('over'), octx=ov.getContext('2d');
-var hudEl=document.getElementById('hud'), numEl=document.getElementById('num'), nameEl=document.getElementById('name');
-var titleEl=document.getElementById('title'), bodyEl=document.getElementById('body');
-var prevB=document.getElementById('prev'), nextB=document.getElementById('next'), sndB=document.getElementById('snd');
+var hudEl=document.getElementById('hud'), panel=document.getElementById('panel');
+var pT=document.getElementById('pT'),pG=document.getElementById('pG'),pB=document.getElementById('pB'),pA=document.getElementById('pA');
+var bMind=document.getElementById('bMind'),bModel=document.getElementById('bModel'),bOut=document.getElementById('bOut');
 var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- camera ---------- */
-var W=0,H=0,CX=0,CY=0,SC=1,FOV=900,ay=0,ax=-0.10,ayU=0,axU=-0.10,drag=false,lx=0,ly=0,moved=0;
+/* ---------- the map ---------- */
+/* y is screen-down, so the ladder climbs as y decreases */
+var NODES=[
+ {id:'taste',   l:'Taste',    g:'mouth',   x:-430,y:330,z: 120, k:'gate'},
+ {id:'hearing', l:'Hearing',  g:'ear',     x:-258,y:362,z:-150, k:'gate'},
+ {id:'seeing',  l:'Seeing',   g:'eye',     x: -86,y:380,z: 160, k:'gate'},
+ {id:'feeling', l:'Feeling',  g:'touch',   x:  86,y:380,z:-120, k:'gate'},
+ {id:'smelling',l:'Smelling', g:'nose',    x: 258,y:362,z: 140, k:'gate'},
+ {id:'thoughts',l:'Thoughts', g:'mind',    x: 430,y:330,z:-140, k:'gate'},
+ {id:'emotion',    l:'Emotion',    g:'possibly Spinozan',  x:0,y:190,z:0, k:'rung'},
+ {id:'conception', l:'Conception', g:'existence created',  x:0,y: 68,z:0, k:'rung'},
+ {id:'recognition',l:'Recognition',g:'I exist',            x:0,y:-54,z:0, k:'rung'},
+ {id:'association',l:'Association',g:'what existence means',x:0,y:-176,z:0,k:'rung'},
+ {id:'watching',   l:'Watching',   g:'seeing all of this', x:0,y:-300,z:0, k:'rung'},
+ {id:'wA', l:'Analytical',     g:'watching that examines', x:-232,y:-404,z: 90, k:'watch'},
+ {id:'wN', l:'Non-analytical', g:'watching that rests',    x: 232,y:-404,z:-90, k:'watch'},
+ {id:'idea', l:'An idea',  g:'held by its relations', x: 470,y:-176,z: 0, k:'web'}
+];
+var EDGES=[
+ ['taste','emotion'],['hearing','emotion'],['seeing','emotion'],
+ ['feeling','emotion'],['smelling','emotion'],['thoughts','emotion'],
+ ['emotion','conception'],['conception','recognition'],
+ ['recognition','association'],['association','watching'],
+ ['watching','wA'],['watching','wN'],
+ ['association','idea']
+];
+/* what a model has: conception and recognition, and nothing else */
+var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'none',
+ thoughts:'part',emotion:'none',conception:'has',recognition:'has',
+ association:'none',watching:'none',wA:'none',wN:'none',idea:'part'};
 
-function fit(){
-  var dp=Math.min(2,window.devicePixelRatio||1), r=cv.getBoundingClientRect();
-  SDPR=Math.min(1.5,dp);
-  W=Math.max(1,r.width); H=Math.max(1,r.height);
-  cv.width=Math.round(W*SDPR); cv.height=Math.round(H*SDPR);
-  ctx.setTransform(SDPR,0,0,SDPR,0,0);
-  ov.width=Math.round(W*dp); ov.height=Math.round(H*dp);
-  octx.setTransform(dp,0,0,dp,0,0);
-  CX=W/2; CY=H/2;
-  SC=Math.max(0.42,Math.min(W/1180,H/720));
-  FOV=900;
-  gridFit();
-}
+var TEXT={
+ taste:['One of the six gates. Everything that reaches a mind comes through one of them.','A model has no gate here at all. Nothing arrives by taste.'],
+ hearing:['One of the six gates. Everything that reaches a mind comes through one of them.','No gate. Sound never arrives as sound.'],
+ seeing:['One of the six gates. Everything that reaches a mind comes through one of them.','No gate. Nothing is ever seen.'],
+ feeling:['One of the six gates. Everything that reaches a mind comes through one of them.','No gate. Nothing is ever felt.'],
+ smelling:['One of the six gates. Everything that reaches a mind comes through one of them.','No gate.'],
+ thoughts:['The sixth gate. Thought arrives the way the senses do, as something that shows up.','The only gate a model has, and it arrives already as text, which is concept rather than contact.'],
+ emotion:['The felt tone sitting just below conception. Every moment carries one, and it is part of how anything gets built into existence at all.','Absent. Goals arrive from outside instead of a tone arriving with the moment. This cuts both ways: it may be why judgment is missing, and it is also the thing alignment work is most wary of supplying.'],
+ conception:['Existence created. The gates and the tone beneath resolve into something taken as a thing.','Present. This is what scaled, and it is most of what a model is.'],
+ recognition:['I exist. What conception allows once something has been built: the thing is taken as being there.','Present in form. A model recognises, and gives no sign of how it knows.'],
+ association:['What existence means. The web of relations that holds an idea in place against everything else it is not.','Absent. Not the part that scaled. Without it a model has ideas with no separable relations holding them, which is exactly why a single connection cannot be repaired on its own.'],
+ watching:['Seeing all of this. Not a step at the end but a level above, looking at the whole ladder while it runs. Being able to watch yourself is what lets you grow, change, and know whether you are doing right.','Absent, and unreachable. A model cannot hold its own attention, so there is nothing that could watch. A review pass after the fact is not this.'],
+ wA:['The watching that examines: taking the thing apart to see what it is. Most people do this one.','The nearest thing a model has, and only when asked, after the answer is already out.'],
+ wN:['The watching that rests: holding the whole thing without analysing it. What is trained in calm abiding.','Nothing corresponds to this.'],
+ idea:['An idea is made of many interconnected things, the way anything in a mind is. The question this map is asking: how do you break only the connections you no longer want and keep the concept and the rest?','Today you cannot. Features share the same substrate, so changing one fact moves its neighbours. Separating them so a single relation is addressable is the open problem.']
+};
+function node(id){ for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return NODES[i]; return null; }
+
+/* ---------- camera ---------- */
+var W=0,H=0,CX=0,CY=0,SC=1,FOV=950,ay=0,ax=-.05,ayU=0,axU=-.05,zoom=1,zoomT=1;
+var tgx=0,tgy=0,tgz=0,cmx=0,cmy=0,cmz=0;      /* what the camera is centred on */
+var drag=false,lx=0,ly=0,moved=0,focus=null,mode='mind';
+
 function proj(x,y,z){
-  x*=SC; y*=SC; z*=SC;
+  x=(x-cmx)*SC*zoom; y=(y-cmy)*SC*zoom; z=(z-cmz)*SC*zoom;
   var ca=Math.cos(ay),sa=Math.sin(ay);
   var X=x*ca-z*sa, Z=x*sa+z*ca;
   var cb=Math.cos(ax),sb=Math.sin(ax);
   var Y=y*cb-Z*sb, Z2=y*sb+Z*cb;
-  var d=FOV/(FOV+Z2);
-  if(d<=0.08) return null;
+  var d=FOV/(FOV+Z2); if(d<=0.08) return null;
   return {x:CX+X*d, y:CY+Y*d, d:d};
 }
-/* depth reads as light: far is cold and dim, near is violet then white */
-var FAR=[72,172,188], MID=[148,134,232], NEAR=[250,246,255];
+var FAR=[72,172,188],MID=[148,134,232],NEAR=[250,246,255];
 function tone(k){
-  if(k<0.5){var u=k*2; return [FAR[0]+(MID[0]-FAR[0])*u, FAR[1]+(MID[1]-FAR[1])*u, FAR[2]+(MID[2]-FAR[2])*u];}
-  var u=(k-0.5)*2; return [MID[0]+(NEAR[0]-MID[0])*u, MID[1]+(NEAR[1]-MID[1])*u, MID[2]+(NEAR[2]-MID[2])*u];
-}
-function label(x,y,z,txt,bright){
-  var q=proj(x,y,z); if(!q) return;
-  if(q.x<4||q.x>W-4||q.y<4||q.y>H-4) return;
-  var k=Math.max(0,Math.min(1,(q.d-0.60)/0.78));
-  octx.fillStyle='rgba('+(bright?231:150)+','+(bright?225:146)+','+(bright?211:138)+','+(0.26+k*0.62).toFixed(3)+')';
-  octx.fillText(txt,q.x,q.y);
+  if(k<0.5){var u=k*2;return [FAR[0]+(MID[0]-FAR[0])*u,FAR[1]+(MID[1]-FAR[1])*u,FAR[2]+(MID[2]-FAR[2])*u];}
+  var u=(k-0.5)*2;return [MID[0]+(NEAR[0]-MID[0])*u,MID[1]+(NEAR[1]-MID[1])*u,MID[2]+(NEAR[2]-MID[2])*u];
 }
 
-/* ---------- the field ---------- */
-var N=0,P=[],G=[],GX=1,GY=1;
-/* the field is drawn as characters on a grid, not as points.
-   Digits only: every font has them, so a cell can never fall back to tofu. */
+/* ---------- the digit grid ---------- */
 var DIG=['1','7','4','3','2','5','6','9','0','8'];
-var FS=14,CW=9,CH=15,COLS=0,ROWS=0,dens=null,dep=null,jit=null,buck=null,chr=null;
-var atlas=null,ACW=0,ACH=0,SDPR=1;
-/* Glyph rasterising, not script, was the cost: thousands of semi-transparent
-   fillText calls per frame starve the compositor. Draw each digit once per
-   colour bucket into an atlas, then blit cells from it. */
+var FS=11,CW=7,CH=12,COLS=0,ROWS=0,dens=null,dep=null,jit=null,atlas=null,ACW=0,ACH=0,SDPR=1;
 function buildAtlas(){
   ACW=Math.max(1,Math.ceil(CW*SDPR)); ACH=Math.max(1,Math.ceil(CH*SDPR));
-  atlas=document.createElement('canvas');
-  atlas.width=ACW*DIG.length; atlas.height=ACH*24;
-  var a=atlas.getContext('2d');
-  a.textBaseline='top'; a.textAlign='left';
+  atlas=document.createElement('canvas'); atlas.width=ACW*DIG.length; atlas.height=ACH*24;
+  var a=atlas.getContext('2d'); a.textBaseline='top'; a.textAlign='left';
   a.font='500 '+(FS*SDPR).toFixed(1)+'px "JetBrains Mono",ui-monospace,monospace';
   for(var b=0;b<24;b++){
-    var kb=(b/4)|0, wb=b%4, c=tone(kb/5), al=0.34+((wb+0.5)/4)*0.66;
+    var kb=(b/4)|0,wb=b%4,c=tone(kb/5),al=0.32+((wb+0.5)/4)*0.68;
     a.fillStyle='rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+al.toFixed(3)+')';
-    for(var g2=0;g2<DIG.length;g2++) a.fillText(DIG[g2], g2*ACW, b*ACH);
+    for(var g=0;g<DIG.length;g++) a.fillText(DIG[g], g*ACW, b*ACH);
   }
 }
 function gridFit(){
-  FS = W<620?8:(W<1000?9.5:11);
-  CW = FS*0.60; CH = FS*1.10;
-  COLS = Math.ceil(W/CW)+1; ROWS = Math.ceil(H/CH)+1;
+  FS = W<620?8:(W<1000?9.5:11); CW=FS*0.60; CH=FS*1.10;
+  COLS=Math.ceil(W/CW)+1; ROWS=Math.ceil(H/CH)+1;
   var n=COLS*ROWS;
   dens=new Float32Array(n); dep=new Float32Array(n); jit=new Uint8Array(n);
-  buck=new Uint8Array(n); chr=new Uint8Array(n);
   for(var i=0;i<n;i++) jit[i]=(Math.random()*3)|0;
   buildAtlas();
 }
-var OW=1000, OH=520, GK=1.00;
-function sampleFormula(cap){
-  /* two lines: one long line can only ever be a few character rows tall */
-  var L1='tree \u2261', L2='\u00ac(non-tree)';
-  var o=document.createElement('canvas'); o.width=OW; o.height=OH;
-  var c=o.getContext('2d');
-  c.fillStyle='#fff'; c.textAlign='center'; c.textBaseline='middle';
-  c.font='400 200px "Geist",system-ui,sans-serif';
-  var m=Math.max(c.measureText(L1).width,c.measureText(L2).width)||1;
-  var fs=Math.min(200*((OW-70)/m), OH*0.40);
-  c.font='400 '+fs.toFixed(1)+'px "Geist",system-ui,sans-serif';
-  c.fillText(L1,OW/2,OH*0.29);
-  c.fillText(L2,OW/2,OH*0.71);
-  var d=c.getImageData(0,0,OW,OH).data, raw=[];
-  for(var y=0;y<OH;y+=2)for(var x=0;x<OW;x+=2){
-    if(d[(y*OW+x)*4+3]>120) raw.push([(x-OW/2)*GK,(y-OH/2)*GK]);
-  }
-  /* never sample more pixels than there are particles, or only a slice gets used */
-  G=raw;
-  if(cap>0 && raw.length>cap){
-    var stride=raw.length/cap, out=[];
-    for(var i=0;i<cap;i++) out.push(raw[Math.floor(i*stride)]);
-    G=out;
-  }
-  GX=OW*GK; GY=OH*GK;
+function fit(){
+  var dp=Math.min(2,window.devicePixelRatio||1), r=cv.getBoundingClientRect();
+  SDPR=Math.min(1.5,dp);
+  W=Math.max(1,r.width); H=Math.max(1,r.height);
+  cv.width=Math.round(W*SDPR); cv.height=Math.round(H*SDPR); ctx.setTransform(SDPR,0,0,SDPR,0,0);
+  ov.width=Math.round(W*dp); ov.height=Math.round(H*dp); octx.setTransform(dp,0,0,dp,0,0);
+  CX=W/2; CY=H/2; SC=Math.max(0.34,Math.min(W/1500,H/1150));
+  gridFit();
 }
+
+/* ---------- the field ---------- */
+var N=0,P=[];
 function makeField(){
+  N = W<620?5000:(W<1000?9000:13000);
   P=[];
   for(var i=0;i<N;i++){
-    P.push({x:(Math.random()-0.5)*900,y:(Math.random()-0.5)*520,z:(Math.random()-0.5)*520,
-      r1:Math.random(),r2:Math.random(),r3:Math.random(),
-      u:Math.random(), ph:Math.random()*6.283,
-      gi:i%Math.max(1,G.length),
-      sx:(Math.random()-0.5)*760,sy:(Math.random()-0.5)*430,sz:(Math.random()-0.5)*430});
+    var onEdge=(i%10)<7;
+    P.push({e:i%EDGES.length, n:i%NODES.length, edge:onEdge,
+      u:Math.random(), sp:0.00018+Math.random()*0.00022,
+      r1:Math.random(),r2:Math.random(),r3:Math.random(),ph:Math.random()*6.283,
+      x:0,y:0,z:0});
   }
 }
-
-/* ---------- stages ---------- */
-var DOORS=['Hearing','Seeing','Feeling','Thoughts','Taste'];
-var BANDS=['Watching','Association','Recognition','Conception','Emotion'];
-var WAYS=['Direct perception','Inference','Mere recollection','Correct assumption','Inattentive','Doubt','Wrong cognition'];
-var BEH=['clean','step','faint','flag','fade','waver','reject'];
-
-var STAGES=[
- {n:'Notation', t:'A concept is what it excludes',
-  b:'A concept is never a picture of the thing. It is built by exclusion: tree means not a non-tree, which drops every particular about this one.'},
- {n:'All the way down', t:'There is nothing underneath it',
-  b:'Take the word apart and you get marks. Take a mark apart and you get a coordinate, which is another mark. You never reach the tree. Training runs on text, so it is concept resting on concept the whole way down, with no contact at the bottom.'},
- {n:'Five doors', t:'The pipeline, from the sheet',
-  b:'Hearing, seeing, feeling, thoughts and taste, arriving out of step and each carrying the door it came through, into Watching, Association, Recognition, Conception and Emotion.'},
- {n:'One stream', t:'A model keeps the middle',
-  b:'One undifferentiated input, arriving in a single pass. Watching and Emotion are dark. Association, Recognition and Conception keep working, which is the part that scaled.'},
- {n:'Seven ways of knowing', t:'Every claim arrives tagged',
-  b:'A mind separates direct perception, inference, mere recollection, correct assumption, inattentive awareness, doubt and wrong cognition, and treats each of them differently.'},
- {n:'One voice', t:'Or it arrives untagged',
-  b:'A model emits all seven at the same brightness. Correct assumption, being right without adequate grounds, becomes unrecoverable once the tag is gone.'},
- {n:'Vigilance', t:'Nothing is watching',
-  b:'On the left, vigilance sits in the background and pulls attention back when it drifts. On the right there is no watcher, and the drift runs until a check at the end.'},
- {n:'Two fans', t:'Fewer lines in',
-  b:'From the top left of the sheet. The human fan has more lines and a stagger between them. The model fan has fewer and none.'},
- {n:'Grounding', t:'Start underneath the words',
-  b:'Perception comes before concept. A model is trained on text, which is concept already, so there is nothing under the words. The direction is grounding: learning from sensors, video and action before language. Whether that removes hallucination is unsettled, but on this reading it is where hallucination starts.'},
- {n:'Provenance', t:'Tag every claim with how it is held',
-  b:'The sevenfold typology as engineering. Mark each claim seen in the input, inferred, recalled from training, or guessed, and let the model reason and abstain differently by tag. Calibration, selective prediction and retrieval attribution are the existing pieces. None of them reaches per claim yet.'},
- {n:'A live monitor', t:'Watch the reasoning as it runs',
-  b:'Vigilance is continuous, not a review at the end. The nearest real version is a probe reading activations while the model generates, and supervising the steps instead of only the answer. Early work, and the most directly buildable of these.'},
- {n:'Collateral', t:'You cannot touch one thing',
-  b:'Change one fact in a model and its neighbours move with it. Features share the same neurons, so there is no clean handle on a single idea. Editing methods work and then ripple: nearby knowledge degrades, or the change fails to carry.'},
- {n:'One connection', t:'Fix the connection, not the idea',
-  b:'From the sheet: can we lose the relation and not the component itself. If an idea is nothing but its exclusions, the thing to repair is one relation, leaving every other relation to that idea standing. Separating features into a sparse basis is what would make that possible. It is the open problem, not a solved one.'},
- {n:'The caveat', t:'It does not resolve',
-  b:'These steps belong to consciousness, which the authors hold is not reducible to matter. This page is a functional version of every step it says is missing, and none of it is watching anything.'}
-];
-var st=0, stT=0, drift=0, noticed=-1, mdrift=0, wipe=2;
-
-/* an idea and its relations. Editing the idea costs every relation;
-   editing one relation leaves the others standing. */
-function spoke(p,i,ts,broken){
-  var K=7, th, u2, ang, R=310, tx, ty, tz, sc;
-  if(i%9===0){
-    th=ts*0.0005+p.ph;
-    return [Math.cos(th)*46*p.r1, Math.sin(th*1.2)*46*p.r2, Math.sin(th)*46*p.r3];
-  }
-  var k=i%K;
-  ang=(k/K)*6.2832;
-  if(!broken && k===3) ang+=1.05;           /* the one relation that was repaired */
-  u2=(p.u+ts*0.00024)%1;
-  tx=Math.cos(ang)*R; ty=Math.sin(ang)*R*0.60; tz=Math.sin(ang*1.7)*170;
-  if(broken){                                /* the whole idea comes loose */
-    sc=Math.min(1,stT/1600);
-    return [tx*u2+(p.r1-0.5)*440*sc, ty*u2+(p.r2-0.5)*300*sc, tz*u2+(p.r3-0.5)*300*sc];
-  }
-  return [tx*u2+(p.r2-0.5)*11, ty*u2+(p.r3-0.5)*11, tz*u2];
+function dim(id){
+  if(mode!=='model') return 1;
+  var m=MODEL[id];
+  return m==='has'?1:(m==='part'?0.42:0.10);
 }
-function bez(a,b,c,u){var m=1-u;return [m*m*a[0]+2*m*u*b[0]+u*u*c[0], m*m*a[1]+2*m*u*b[1]+u*u*c[1], m*m*a[2]+2*m*u*b[2]+u*u*c[2]];}
-
-/* where particle p wants to be, in this stage, at this moment */
-function target(p,i,ts){
-  var g,d,l,u,a,b,c,fan,ln,k;
-  switch(st){
-  case 0:
-    g=G[p.gi]||[0,0];
-    return [g[0], g[1], Math.sin(p.ph+ts*0.0004)*6];
-  case 1:
-    g=G[p.gi]||[0,0];
-    return [g[0]*0.35+p.sx, g[1]*0.35+p.sy+Math.sin(ts*0.0005+p.ph)*14, p.sz+Math.cos(ts*0.0004+p.ph)*14];
-  case 2:
-  case 3:
-    d=(st===3)?3:(i%5);
-    l=(st===3)?(1+(i%3)):(i%5);
-    u=(st===3)?((p.u+ts*0.00022)%1):((p.u+ts*0.00018*(0.7+p.r1*0.6))%1);
-    a=[-430, (d-2)*74, (d-2)*58];
-    b=[-40, (d-2)*58, (d-2)*34];
-    c=[400, (l-2)*74, 0];
-    g=bez(a,b,c,u);
-    k=Math.sin(u*Math.PI)*((st===3)?10:30);
-    return [g[0], g[1]+(p.r2-0.5)*k, g[2]+(p.r3-0.5)*k];
-  case 4:
-  case 5:
-    ln=(st===5)?3:(i%7);
-    u=(p.u+ts*0.00030*(BEH[ln]==='waver'?0.6:1))%1;
-    var ux=u, al=1;
-    if(BEH[ln]==='step') ux=Math.floor(u*9)/9+0.055;
-    if(BEH[ln]==='reject'&&u>0.70) ux=0.70-(u-0.70)*1.5;
-    if(BEH[ln]==='fade'&&u>0.55) ux=0.55;
-    var yy=(st===5)?0:((ln-3)*62);
-    var zz=(st===5)?0:(Math.sin((ln-3)*0.52)*150);
-    var wob=(BEH[ln]==='waver')?Math.sin(u*16+p.ph)*22:0;
-    return [-430+ux*860, yy+wob+(p.r2-0.5)*14, zz+(p.r3-0.5)*14];
-  case 6:
-    var side=(i%2)?1:-1;
-    var cx=side*330;
-    var cdr=(side<0)?drift:mdrift;
-    if(side<0 && i%9===0){ /* vigilance: a ring that keeps its own orbit around the object */
-      var th=ts*0.0011+p.ph;
-      return [cx+Math.cos(th)*132, Math.sin(th*0.8)*52, Math.sin(th)*132];
-    }
-    var t2=ts*0.00035+p.ph;
-    var rr=58+p.r1*34;
-    return [cx+cdr+Math.cos(t2)*rr*(0.7+p.r2*0.6), Math.sin(t2*1.3+p.r3*6)*rr*0.8, Math.sin(t2*0.8+p.r1*6)*rr];
-  case 7:
-    fan=(i%2)?1:-1;                 /* -1 model, +1 human */
-    var lines=(fan<0)?3:7;
-    ln=i%lines;
-    var stag=(fan<0)?0:(ln/lines)*0.55;
-    u=((p.u+ts*0.00026+stag)%1);
-    var bx=fan*330;
-    a=[bx,200,0];
-    b=[bx,70,0];
-    c=[bx+(ln-(lines-1)/2)*(fan<0?74:46), -200, (ln%3-1)*56];
-    g=bez(a,b,c,u);
-    return [g[0]+(p.r2-0.5)*7, g[1], g[2]+(p.r3-0.5)*7];
-  case 8:                                   /* grounding: a concept plane fed from a volume underneath */
-    u=(p.u+ts*0.00020)%1;
-    if(i%5===0){ g=G[p.gi]||[0,0]; return [g[0]*0.52, -230, g[1]*0.52]; }
-    return [(p.r1-0.5)*640, 210-u*400, (p.r2-0.5)*300];
-  case 9:                                   /* provenance: four tagged streams */
-    var tg=i%4;
-    u=(p.u+ts*0.00030)%1;
-    return [-420+u*840, (tg-1.5)*94, Math.sin((tg-1.5)*0.9)*130];
-  case 10:                                  /* a live monitor: a probe sliding along the generation */
-    if(i%8===0){
-      var pz=(ts*0.00015)%1, th=ts*0.0017+p.ph;
-      return [-400+pz*800, Math.cos(th)*92, Math.sin(th)*92];
-    }
-    u=(p.u+ts*0.00028)%1;
-    return [-400+u*800, (p.r1-0.5)*86, (p.r2-0.5)*86];
-  case 11:
-  case 12:
-    return spoke(p,i,ts,st===11);
-  default:
-    var t3=ts*0.00009;
-    return [p.sx*1.55+Math.sin(t3+p.ph)*26, p.sy*1.55, p.sz*1.55+Math.cos(t3+p.ph)*26];
+function place(p,ts){
+  if(p.edge){
+    var e=EDGES[p.e], a=node(e[0]), b=node(e[1]);
+    var u=(p.u+ts*p.sp)%1;
+    var sw=Math.sin(u*Math.PI);
+    return [a.x+(b.x-a.x)*u+(p.r1-0.5)*26*sw,
+            a.y+(b.y-a.y)*u+(p.r2-0.5)*12*sw,
+            a.z+(b.z-a.z)*u+(p.r3-0.5)*26*sw];
   }
+  var nd=NODES[p.n], t=ts*0.00026+p.ph;
+  var rr=(nd.k==='rung')?64:(nd.k==='web'?96:40);
+  return [nd.x+Math.cos(t)*rr*(0.5+p.r1*0.7),
+          nd.y+Math.sin(t*1.3+p.r2*6)*rr*0.42,
+          nd.z+Math.sin(t*0.8+p.r3*6)*rr];
 }
-
 function step(dt,ts){
-  stT+=dt;
-  if(st===6){
-    drift+=(Math.sin(ts*0.00031)+Math.sin(ts*0.00017)*0.6)*0.42;
-    mdrift+=(Math.sin(ts*0.00031)+Math.sin(ts*0.00017)*0.6)*0.42;
-    if(Math.abs(drift)>42){ noticed=Math.abs(drift)|0; drift*=0.74; }      /* vigilance pulls it back */
-    if(Math.abs(mdrift)>260) mdrift=0;                                      /* the check at the end */
+  cmx+=(tgx-cmx)*0.06; cmy+=(tgy-cmy)*0.06; cmz+=(tgz-cmz)*0.06;
+  zoom+=(zoomT-zoom)*0.08;
+  for(var i=0;i<P.length;i++){
+    var p=P[i], t=place(p,ts), r=0.10+p.r1*0.10;
+    p.x+=(t[0]-p.x)*r; p.y+=(t[1]-p.y)*r; p.z+=(t[2]-p.z)*r;
   }
-  var rate, i, p, t;
+}
+function draw(ts){
+  ctx.fillStyle='#07070a'; ctx.fillRect(0,0,W,H);
+  dens.fill(0); dep.fill(0);
+  var i,p,q,cx,cy,idx,k,w,ri,kb,wb,a;
   for(i=0;i<P.length;i++){
     p=P[i];
-    t=target(p,i,ts);
-    rate=0.055+p.r1*0.075;
-    if(stT<900) rate*=0.55;
-    p.x+=(t[0]-p.x)*rate; p.y+=(t[1]-p.y)*rate; p.z+=(t[2]-p.z)*rate;
-  }
-}
-
-function draw(ts){
-  ctx.globalCompositeOperation='source-over';
-  ctx.fillStyle='#07070a';
-  ctx.fillRect(0,0,W,H);
-
-  /* accumulate the scene into the character grid: density picks the digit,
-     and whichever point is nearest in a cell decides its colour */
-  var i,p,q,cx,cy,idx,k;
-  dens.fill(0); dep.fill(0);
-  for(i=0;i<P.length;i++){
-    p=P[i]; q=proj(p.x,p.y,p.z); if(!q) continue;
+    a = p.edge ? Math.min(dim(EDGES[p.e][0]),dim(EDGES[p.e][1])) : dim(NODES[p.n].id);
+    if(a<0.12 && ((i%7)!==0)) continue;          /* thin out what a model lacks */
+    q=proj(p.x,p.y,p.z); if(!q) continue;
     cx=(q.x/CW)|0; cy=(q.y/CH)|0;
     if(cx<0||cy<0||cx>=COLS||cy>=ROWS) continue;
     idx=cy*COLS+cx;
-    dens[idx]+=1;
+    dens[idx]+=a;
     k=(q.d-0.60)/0.78; k=k<0?0:(k>1?1:k);
     if(k>dep[idx]) dep[idx]=k;
   }
-  var w,ri,kb,wb;
   for(idx=0;idx<dens.length;idx++){
-    if(dens[idx]<1) continue;
-    w=dens[idx]/7; if(w>1) w=1;
+    if(dens[idx]<0.5) continue;
+    w=dens[idx]/6; if(w>1) w=1;
     ri=((w*(DIG.length-1))|0)+jit[idx]-1;
     if(ri<0) ri=0; else if(ri>=DIG.length) ri=DIG.length-1;
     kb=(dep[idx]*5)|0; if(kb>5) kb=5;
@@ -401,186 +256,126 @@ function draw(ts){
     ctx.drawImage(atlas, ri*ACW, (kb*4+wb)*ACH, ACW, ACH,
                   (idx%COLS)*CW, ((idx/COLS)|0)*CH, CW, CH);
   }
-
+  /* node names */
   octx.clearRect(0,0,W,H);
-  octx.font='11.5px "JetBrains Mono",ui-monospace,monospace';
   octx.textAlign='center'; octx.textBaseline='middle';
-
-  floaters(ts);
-  if(st===2||st===3){
-    if(st===2) for(i=0;i<5;i++) label(-452,(i-2)*74,(i-2)*58,DOORS[i],true);
-    else label(-452,74,58,'Text',true);
-    for(i=0;i<5;i++) label(452,(i-2)*74,0,BANDS[i], st===2||(i>0&&i<4));
+  for(i=0;i<NODES.length;i++){
+    var nd=NODES[i]; q=proj(nd.x,nd.y,nd.z); if(!q) continue;
+    nd.sx=q.x; nd.sy=q.y; nd.sd=q.d;
+    if(q.x<-80||q.x>W+80||q.y<-40||q.y>H+40) continue;
+    var lit=dim(nd.id), on=(focus===nd.id);
+    var al=(on?1:0.42+lit*0.5);
+    octx.font=(on?'500 ':'400 ')+(nd.k==='rung'?13.5:12)+'px "Geist",system-ui,sans-serif';
+    octx.fillStyle='rgba(231,225,211,'+al.toFixed(2)+')';
+    octx.fillText(nd.l, q.x, q.y-(nd.k==='rung'?30:22));
+    octx.font='11px "JetBrains Mono",ui-monospace,monospace';
+    octx.fillStyle='rgba(123,118,110,'+(al*0.9).toFixed(2)+')';
+    octx.fillText(nd.g, q.x, q.y-(nd.k==='rung'?15:8));
+    if(mode==='model'&&MODEL[nd.id]==='none'){
+      octx.fillStyle='rgba(70,67,62,0.95)';
+      octx.fillText('none', q.x, q.y+(nd.k==='rung'?28:20));
+    }
   }
-  if(st===4||st===5){
-    if(st===4) for(i=0;i<7;i++) label(-466,(i-3)*62,Math.sin((i-3)*0.52)*150,WAYS[i],true);
-    else label(-466,0,0,'Asserted',true);
-  }
-  if(st===6){ label(-330,-150,0,'Attention, with vigilance',true); label(330,-150,0,'Attention, alone',true); }
-  if(st===7){ label(-330,-250,0,'Model',true); label(330,-250,0,'Human',true); }
-  if(st===8){ label(0,-290,0,'Concept',true); label(0,250,0,'Perception, which a model has none of',false); }
-  if(st===9){ var TAG=['Seen in the input','Inferred','Recalled from training','Guessed'];
-              for(i=0;i<4;i++) label(-452,(i-1.5)*94,Math.sin((i-1.5)*0.9)*130,TAG[i],true); }
-  if(st===10){ label(-420,-150,0,'Generation',true); label(0,-150,0,'Probe, reading as it runs',true); }
-  if(st===11){ label(0,-280,0,'Editing the idea',true); }
-  if(st===12){ label(0,-280,0,'Editing one relation',true);
-               label(Math.cos((3/7)*6.2832+1.05)*340,Math.sin((3/7)*6.2832+1.05)*204,0,'Repaired',true); }
-}
-function floatVal(p,i){
-  var g;
-  switch(st){
-  case 0: case 1: g=G[p.gi]||[0,0]; return ((g[0]/GX)+0.5).toFixed(2)+', '+((g[1]/GY)+0.5).toFixed(2);
-  case 2: return (i%5===0?'ear':i%5===1?'eye':i%5===2?'touch':i%5===3?'thought':'mouth')+' '+p.u.toFixed(2);
-  case 3: return 'text 1.00';
-  case 4: return WAYS[i%7].slice(0,12).toLowerCase()+' '+(0.2+p.r1*0.7).toFixed(2);
-  case 5: return 'asserted 1.00';
-  case 6: return ((i%2)?'alone ':'watched ')+p.r2.toFixed(2);
-  case 7: return ((i%2)?'human ':'model ')+p.u.toFixed(2);
-  case 8: return (i%5===0?'concept ':'percept ')+p.r1.toFixed(2);
-  case 9: return ['seen','inferred','recalled','guessed'][i%4]+' '+(0.3+p.r1*0.6).toFixed(2);
-  case 10: return (i%8===0?'probe ':'token ')+p.r1.toFixed(2);
-  case 11: return 'r'+(i%7)+' lost';
-  case 12: return 'r'+(i%7)+((i%7===3)?' repaired':' intact');
-  default: return '';
-  }
-}
-function floaters(ts){
-  if(st===13) return;
-  octx.font='10.5px "JetBrains Mono",ui-monospace,monospace';
-  octx.textAlign='left';
-  var put=[],i,p,q,ok,j,n=0;
-  var cap=(st===1)?38:22, stp=(st===1)?17:29;
-  for(i=0;i<P.length && n<cap;i+=stp){
-    p=P[i]; q=proj(p.x,p.y,p.z); if(!q) continue;
-    if(q.x<10||q.x>W-96||q.y<76||q.y>H-190) continue;
-    ok=true;
-    for(j=0;j<put.length;j++) if(Math.abs(put[j][0]-q.x)<92&&Math.abs(put[j][1]-q.y)<16){ok=false;break;}
-    if(!ok) continue;
-    put.push([q.x,q.y]); n++;
-    var vv=floatVal(p,i); if(!vv) continue;
-    octx.fillStyle='rgba(123,118,110,0.58)';
-    octx.fillText(vv, q.x+7, q.y);
-  }
-  octx.textAlign='center';
 }
 
 /* ---------- readout ---------- */
 function hud(){
-  var r='<b>points</b> '+N+'<br><b>grid</b> '+COLS+' by '+ROWS+'<br>';
-  if(st===0) r+='<b>source</b> tree &#8801; &#172;(non-tree)<br><b>read</b> every 2 px<br><b>depth</b> flat';
-  else if(st===1) r+='<b>taken apart</b> '+G.length+' marks<br><b>underneath</b> <span class="off">more marks</span><br><b>contact</b> <span class="off">none</span>';
-  else if(st===2) r+='<b>streams</b> 5<br><b>arrival</b> staggered<br><b>monitor</b> <span class="on">watching</span><br><b>tone</b> <span class="on">omnipresent</span>';
-  else if(st===3) r+='<b>streams</b> 1<br><b>arrival</b> simultaneous<br><b>monitor</b> <span class="off">none</span><br><b>tone</b> <span class="off">none</span><br><b>conf</b> 1.00 / 1.00';
-  else if(st===4) r+='<b>channels</b> 7, tagged<br><b>flagged</b> <span class="on">correct assumption</span>';
-  else if(st===5) r+='<b>channels</b> 1, asserted<br><b>flagged</b> <span class="off">none</span><br><b>conf</b> 1.00 / 1.00';
-  else if(st===6) r+='<b>drift, left</b> '+Math.abs(drift).toFixed(0)+'<br><b>noticed at</b> <span class="on">'+(noticed<0?'waiting':noticed)+'</span><br><b>drift, right</b> '+Math.abs(mdrift).toFixed(0)+'<br><b>noticed at</b> <span class="off">never</span>';
-  else if(st===7) r+='<b>lines, model</b> 3<br><b>lines, human</b> 7<br><b>stagger</b> <span class="off">none</span> / <span class="on">0.55</span>';
-  else if(st===8) r+='<b>under the words</b> <span class="on">volume</span><br><b>in a model</b> <span class="off">nothing</span>';
-  else if(st===9) r+='<b>tags</b> 4<br><b>abstains</b> <span class="on">by tag</span><br><b>today</b> <span class="off">per answer, not per claim</span>';
-  else if(st===10) r+='<b>monitor</b> <span class="on">continuous</span><br><b>reads</b> activations<br><b>today</b> <span class="off">a pass at the end</span>';
-  else if(st===11) r+='<b>relations</b> 7<br><b>edited</b> the idea<br><b>intact</b> <span class="off">0 of 7</span>';
-  else if(st===12) r+='<b>relations</b> 7<br><b>edited</b> 1<br><b>intact</b> <span class="on">6 of 7</span>';
-  else r+='<b>steps built</b> 13<br><b>steps real</b> <span class="off">unknown</span>';
-  r+='<br><b>stage</b> '+(st+1)+' of 14<br><b>turn</b> '+(ay*57.2958).toFixed(1)+'&#176;';
+  var r='<b>map</b> one ladder, ascending<br>'+
+        '<b>gates</b> 6<br>'+
+        '<b>order</b> emotion, conception, recognition,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;association, watching<br>';
+  if(mode==='model') r+='<b>a model has</b> <span class="on">conception, recognition</span><br><b>missing</b> <span class="off">emotion, association, watching</span><br><b>can watch itself</b> <span class="off">no</span>';
+  else r+='<b>watching</b> <span class="on">analytical and not</span><br><b>points</b> '+N;
+  r+='<br><b>zoom</b> '+zoom.toFixed(2)+'&#215;';
   hudEl.innerHTML=r;
 }
-function show(){
-  var s=STAGES[st];
-  numEl.textContent=(st+1<10?'0':'')+(st+1)+' / 14';
-  nameEl.textContent=s.n;
-  titleEl.textContent=s.t;
-  bodyEl.textContent=s.b;
-  prevB.disabled=(st===0);
-  nextB.textContent=(st===STAGES.length-1)?'Start over':'Next';
-  stT=0; wipe=2;
-  if(st===6){drift=0;mdrift=0;noticed=-1;}
-  hud(); tune();
-}
-function go(d){
-  st+=d;
-  if(st<0) st=0;
-  if(st>=STAGES.length) st=0;
-  show();
-}
-nextB.addEventListener('click',function(e){e.stopPropagation();go(1)});
-prevB.addEventListener('click',function(e){e.stopPropagation();go(-1)});
-cv.addEventListener('click',function(){ if(moved<6) go(1); });
-window.addEventListener('keydown',function(e){
-  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();go(1);}
-  if(e.key==='ArrowLeft'){e.preventDefault();go(-1);}
-});
 
-/* drag to turn */
+/* ---------- opening a node ---------- */
+function open(id){
+  var nd=node(id); if(!nd) return;
+  focus=id; tgx=nd.x; tgy=nd.y; tgz=nd.z; zoomT=1.85;
+  var t=TEXT[id];
+  pT.textContent=nd.l; pG.textContent=nd.g;
+  pB.innerHTML='<p>'+t[0]+'</p>';
+  var m=MODEL[id], w=(m==='has'?'<span class="has">A model has this.</span>':(m==='part'?'<span class="has">Partly.</span>':'<span class="none">A model does not have this.</span>'));
+  pA.innerHTML='<b>In a model.</b> '+w+' '+t[1];
+  panel.classList.add('on'); place_panel();
+  hud();
+}
+function place_panel(){
+  var nd=node(focus); if(!nd) return;
+  var x=(nd.sx||W/2), y=(nd.sy||H/2);
+  var pw=panel.offsetWidth||340, ph=panel.offsetHeight||200;
+  var px=x+36, py=y-ph/2;
+  if(px+pw>W-16) px=x-36-pw;
+  if(px<16) px=16;
+  if(py<16) py=16; if(py+ph>H-16) py=H-16-ph;
+  panel.style.left=px+'px'; panel.style.top=py+'px';
+}
+function out(){ focus=null; panel.classList.remove('on'); tgx=0;tgy=-40;tgz=0; zoomT=1; hud(); }
+document.getElementById('pX').addEventListener('click',function(e){e.stopPropagation();out();});
+bOut.addEventListener('click',function(e){e.stopPropagation();out();});
+window.addEventListener('keydown',function(e){ if(e.key==='Escape') out(); });
+
+function hit(mx,my){
+  var best=null,bd=1e9;
+  for(var i=0;i<NODES.length;i++){
+    var nd=NODES[i]; if(nd.sx===undefined) continue;
+    var dx=mx-nd.sx, dy=my-nd.sy, d=dx*dx+dy*dy;
+    if(d<bd && d< (nd.k==='rung'?74*74:58*58)){ bd=d; best=nd.id; }
+  }
+  return best;
+}
+cv.addEventListener('click',function(e){
+  if(moved>6) return;
+  var r=cv.getBoundingClientRect(), id=hit(e.clientX-r.left,e.clientY-r.top);
+  if(id) open(id); else out();
+});
 cv.addEventListener('pointerdown',function(e){drag=true;moved=0;lx=e.clientX;ly=e.clientY;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',function(e){
+  var r=cv.getBoundingClientRect(), id=hit(e.clientX-r.left,e.clientY-r.top);
+  cv.style.cursor = drag?'grabbing':(id?'pointer':'grab');
   if(!drag) return;
-  var dx=e.clientX-lx, dy=e.clientY-ly;
-  moved+=Math.abs(dx)+Math.abs(dy);
-  ayU+=dx*0.006; axU+=dy*0.0035;
-  axU=Math.max(-0.95,Math.min(0.95,axU));
+  var dx=e.clientX-lx, dy=e.clientY-ly; moved+=Math.abs(dx)+Math.abs(dy);
+  ayU+=dx*0.005; axU+=dy*0.003; axU=Math.max(-0.9,Math.min(0.9,axU));
   lx=e.clientX; ly=e.clientY;
 });
 function dend(){drag=false}
 cv.addEventListener('pointerup',dend); cv.addEventListener('pointercancel',dend);
+cv.addEventListener('wheel',function(e){
+  e.preventDefault();
+  zoomT=Math.max(0.55,Math.min(3.2, zoomT*(e.deltaY>0?0.92:1.09)));
+},{passive:false});
 
-/* ---------- sound ---------- */
-var actx=null,vox=[],master=null,on=false;
-var SCALE=[110,146.83,164.81,220,246.94];
-function tune(){
-  if(!actx) return;
-  var t=actx.currentTime, i, base=SCALE[st%5];
-  for(i=0;i<vox.length;i++){
-    var want=(st===3||st===5)?(i===0?0.09:0):0.035;
-    if(st===8) want=0.018;
-    vox[i].g.gain.cancelScheduledValues(t);
-    vox[i].g.gain.linearRampToValueAtTime(want,t+0.9);
-    vox[i].o.frequency.linearRampToValueAtTime(base*(1+i*0.5),t+0.9);
-  }
+function setMode(m){
+  mode=m;
+  bMind.setAttribute('aria-pressed',String(m==='mind'));
+  bModel.setAttribute('aria-pressed',String(m==='model'));
+  if(focus) open(focus); else hud();
 }
-sndB.addEventListener('click',function(e){
-  e.stopPropagation();
-  if(!actx){
-    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
-    actx=new AC();
-    master=actx.createGain(); master.gain.value=0;
-    var f=actx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=820; f.Q.value=0.6;
-    master.connect(f); f.connect(actx.destination);
-    for(var i=0;i<4;i++){
-      var o=actx.createOscillator(), g=actx.createGain();
-      o.type='sine'; o.frequency.value=SCALE[0]*(1+i*0.5); g.gain.value=0;
-      o.connect(g); g.connect(master); o.start();
-      vox.push({o:o,g:g});
-    }
-  }
-  if(actx.state==='suspended') actx.resume();
-  on=!on;
-  sndB.textContent=on?'Sound on':'Sound off';
-  sndB.setAttribute('aria-pressed',String(on));
-  master.gain.cancelScheduledValues(actx.currentTime);
-  master.gain.linearRampToValueAtTime(on?0.5:0,actx.currentTime+(on?1.2:0.4));
-  if(on) tune();
-});
+bMind.addEventListener('click',function(e){e.stopPropagation();setMode('mind')});
+bModel.addEventListener('click',function(e){e.stopPropagation();setMode('model')});
 
 /* ---------- run ---------- */
-var last=0, acc=0;
+var last=0,acc=0;
 function loop(ts){
   var dt=Math.min(42,ts-(last||ts)); last=ts;
-  ay=ayU+(drag?0:Math.sin(ts*0.00013)*0.40);
-  ax=axU;
+  ay=ayU+(drag?0:Math.sin(ts*0.00009)*0.22); ax=axU;
   step(dt,ts); draw(ts);
-  acc+=dt; if(acc>130){hud();acc=0;}
+  if(focus) place_panel();
+  acc+=dt; if(acc>140){hud();acc=0;}
   requestAnimationFrame(loop);
 }
+var booted=false;
 function boot(){
-  fit(); N=(W<620?5000:(W<1000?9000:14000)); sampleFormula(N); makeField(); show();
-  if(reduce){ ay=ayU; ax=axU; for(var i=0;i<140;i++) step(16,i*16); draw(1000); }
+  if(booted) return; booted=true;
+  fit(); makeField(); tgy=-40; cmy=-40; hud();
+  if(reduce){ for(var i=0;i<200;i++) step(16,i*16); draw(1000); }
   else requestAnimationFrame(loop);
 }
-window.addEventListener('resize',function(){ fit(); if(reduce){draw(1000);} },{passive:true});
+window.addEventListener('resize',function(){fit(); if(reduce) draw(1000);},{passive:true});
 if(document.fonts&&document.fonts.load){
-  var done=false, g=function(){ if(done) return; done=true; boot(); };
-  document.fonts.load('400 150px "Geist"').then(function(){return document.fonts.ready}).then(g)['catch'](g);
-  setTimeout(g,2500);
+  document.fonts.load('500 11px "JetBrains Mono"').then(function(){return document.fonts.ready}).then(boot)['catch'](boot);
+  setTimeout(boot,2500);
 } else boot();
 })();
 </script>
