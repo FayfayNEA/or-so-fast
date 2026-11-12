@@ -67,6 +67,7 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 <div id="bar">
   <button id="bMind" aria-pressed="true">Mind</button>
   <button id="bModel" aria-pressed="false">Model</button>
+  <button id="bPath" aria-pressed="false">Path</button>
   <button id="bAll">Whole board</button>
 </div>
 <div id="panel"><button class="x" id="pX" aria-label="Close">&#215;</button>
@@ -94,7 +95,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var REGIONS=[
  {id:'ladder', t:'How existence gets built and watched', x:0,    y:-40},
  {id:'idea',   t:'An idea and its connections',          x:880,  y:60},
- {id:'know',   t:'Seven cognitions, and how a mind changes',x:-1080,y:-60},
+ {id:'know',   t:'Seven ways of perceiving, and a path through them',x:-1080,y:-60},
  {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
  {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
@@ -232,7 +233,7 @@ var BOX={}, ALL={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
 /* ---------- camera: pan and zoom over the board ---------- */
 var W=0,H=0,CX=0,CY=0,SC=1,FOV=1400,ay=0,ax=-0.04,ayU=0,axU=-0.04;
 var px=0,py=0,pxT=0,pyT=0,zoom=0.5,zoomT=0.5;
-var drag=false,rot=false,lx=0,ly=0,moved=0,focus=null,mode='mind';
+var drag=false,rot=false,lx=0,ly=0,moved=0,focus=null,mode='mind',path=false;
 
 function proj(x,y,z){
   x=(x-px)*SC*zoom; y=(y-py)*SC*zoom; z=z*SC*zoom;
@@ -290,7 +291,12 @@ function makeField(){
     u:Math.random(),sp:0.00016+Math.random()*0.00022,
     r1:Math.random(),r2:Math.random(),r3:Math.random(),ph:Math.random()*6.283,x:0,y:0,z:0});
 }
-function edgeOn(e){ return !e[3] || e[3]===mode; }
+function edgeOn(e){
+  if(e[3]&&e[3]!==mode) return false;
+  if(e[2]==='up'&&e[0].charAt(0)==='k') return path;     /* the arc through the seven */
+  if(e[1]==='emotion'&&e[0].charAt(0)==='k') return !path; /* how each one reaches the ladder */
+  return true;
+}
 function dim(id){
   var nd=node(id);
   if(nd&&nd.only&&nd.only!==mode) return 0;
@@ -440,6 +446,7 @@ function hud(){ /* readout */
        '<b>iterates on its own ideas</b> <span class="off">no</span>';
   } else {
     r+='<b>ladder</b> emotion, conception,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;recognition, association, watching<br>'+
+       '<b>the seven</b> '+(path?'<span class="on">a path through them</span>':'<span class="on">ways of perceiving</span>')+'<br>'+
        '<b>analytical</b> <span class="on">creates thoughts and actions</span><br>'+
        '<b>non-analytical</b> <span class="on">does not conceptualise</span><br><b>points</b> '+N;
   }
@@ -525,6 +532,12 @@ function setMode(m){
   if(focus) open(focus); else hud();
 }
 bMind.addEventListener('click',function(e){e.stopPropagation();setMode('mind')});
+var bPath=document.getElementById('bPath');
+bPath.addEventListener('click',function(e){
+  e.stopPropagation(); path=!path;
+  bPath.setAttribute('aria-pressed',String(path));
+  hud();
+});
 bModel.addEventListener('click',function(e){e.stopPropagation();setMode('model')});
 
 var last=0,acc=0;

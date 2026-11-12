@@ -74,7 +74,7 @@ Everything sits on one board, laid out in regions:
 
 - **How existence gets built and watched** — the ladder, at the centre
 - **An idea and its connections** — hanging off conception, where an idea is made
-- **Seven cognitions, and how a mind changes** — the sevenfold typology as a developmental arc out of delusion
+- **Seven ways of perceiving, and a path through them** — both readings at once, with **Path** switching between them
 - **How much arrives, and how fast** — the two fans from the sheet
 - **Where a concept comes from** — built by exclusion
 - **Still open** — the questions from the margins
@@ -161,7 +161,19 @@ palette". The Very brand rules in `rules/` govern Very work only.
 - **Measuring frame rate from a hidden Browser pane gives 1 to 2 fps.** A hidden
   pane throttles rAF. Check `document.hidden` before believing a timing number.
 
-## The seven are an arc, not a list
+## The seven are two things at once
+
+They are seven ways someone can perceive the world, available at any moment, and
+they are also a path a mind moves along over time. The board does not choose. By
+default each of the seven connects into the ladder, which is the first reading.
+Press **Path** and those links drop away and the arc stands up as a sequence,
+which is the second.
+
+Drawing both as the same kind of arrow at the same time was what made the region
+incoherent: a route over months and a fact about every moment are not the same
+sort of line.
+
+## The path through them
 
 From John Dunne's introductory essay to Part 4 of the book, which presents the
 sevenfold typology following the Dalai Lama's own reading. It is not a flat
