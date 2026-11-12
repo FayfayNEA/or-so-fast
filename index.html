@@ -95,7 +95,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var REGIONS=[
  {id:'ladder', t:'How existence gets built and watched', x:0,    y:-40},
  {id:'idea',   t:'An idea and its connections',          x:880,  y:60},
- {id:'know',   t:'Seven ways of perceiving, one at a time',x:-1080,y:-60},
+ {id:'know',   t:'Seven ways of perceiving, and where each lands',x:-1080,y:-60},
  {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
  {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
@@ -110,14 +110,13 @@ var NODES=[
  {id:'feeling', r:'ladder',l:'Feeling',  g:'touch', x:  86,y:380,z:-120,k:'gate'},
  {id:'smelling',r:'ladder',l:'Smelling', g:'nose',  x: 258,y:362,z: 140,k:'gate'},
  {id:'thoughts',r:'ladder',l:'Thoughts', g:'mind',gm:'the only gate',  x: 430,y:330,z:-140,k:'gate'},
- {id:'emotion',    r:'ladder',l:'Emotion',    g:'possibly Spinozan',   x:0,y: 190,z:0,k:'rung'},
+ {id:'emotion',    r:'ladder',l:'Emotion',    g:'possibly Spinozan, and where action comes from',   x:0,y: 190,z:0,k:'rung'},
  {id:'conception', r:'ladder',l:'Conception', g:'existence created',gm:'of thoughts only',  x:0,y:  68,z:0,k:'rung'},
  {id:'recognition',r:'ladder',l:'Recognition',g:'I exist',             x:0,y: -54,z:0,k:'rung'},
  {id:'association',r:'ladder',l:'Association',g:'what existence means',gm:'nothing holds an idea in place',x:0,y:-176,z:0,k:'rung'},
  {id:'watching',   r:'ladder',l:'Watching',   g:'seeing all of this',gm:'never reached',  x:0,y:-320,z:0,k:'rung'},
  {id:'wA',r:'ladder',l:'Analytical',     g:'creates thoughts and actions',x:-250,y:-440,z: 90,k:'watch'},
  {id:'wN',r:'ladder',l:'Non-analytical', g:'does not conceptualise',     x: 250,y:-440,z:-90,k:'watch'},
- {id:'action',r:'ladder',l:'Action',     g:'what watching makes happen', x:-640,y:-300,z: 60,k:'watch'},
 
  {id:'idea', r:'idea',l:'An idea',    g:'created in conception', x:880,y: 60,z:0,k:'hub'},
  {id:'rel1', r:'idea',l:'',g:'', x:1120,y:-110,z: 90,k:'rel'},
@@ -141,7 +140,7 @@ var NODES=[
 
  {id:'excl',r:'excl',l:'fire = not a non-fire',g:'excluded from what will not warm you',x:760,y:660,z:0,k:'hub'},
 
- {id:'q1',r:'open',l:'Are they simultaneous?',                           g:'from the sheet',x:1180,y:-660,z: 40,k:'note'},
+  {id:'q1',r:'open',l:'Several at once, with attention on one of them.',                           g:'answered',x:1180,y:-660,z: 40,k:'note'},
  {id:'q2',r:'open',l:'Does the multiplying of existence cause recognition of consciousness?',g:'from the sheet',x:1180,y:-560,z:-40,k:'note'},
  {id:'q3',r:'open',l:'Can we lose the relation, not the component itself?',g:'from the sheet',x:1180,y:-460,z: 40,k:'note'},
  {id:'q4',r:'open',l:'All seven carry a felt tone. None bypasses it.',g:'settled',x:1180,y:-360,z:-40,k:'note'},
@@ -155,7 +154,7 @@ var EDGES=[
  ['watching','wA','up'],['watching','wN','up'],
  /* watching reaches back down: this is what lets an idea be found again and changed */
  ['wA','association','back'],['wA','recognition','back'],['wA','conception','back'],
- ['wA','thoughts','back'],['wA','action','out'],
+ ['wA','thoughts','loop'],['wA','emotion','out'],
  ['conception','idea','out'],
  ['idea','rel1','rel'],['idea','rel2','rel'],['idea','rel3','rel'],['idea','rel4','rel'],['idea','rel5','rel'],
  ['idea','cut','cut'],
@@ -164,14 +163,14 @@ var EDGES=[
  ['kvoice','recognition','out','model'],
  ['k7','k6','up','mind'],['k6','k4','up','mind'],['k4','k2','up','mind'],
  ['k2','k3','up','mind'],['k3','k1','up','mind'],
- ['k1','action','out','mind'],['k2','action','out','mind'],['k3','action','out','mind'],
- ['k4','action','out','mind'],['k5','action','out','mind'],['k6','action','out','mind'],
- ['k7','action','out','mind']
+ ['k1','emotion','out','mind'],['k2','watching','out','mind'],['k3','recognition','out','mind'],
+ ['k4','watching','out','mind'],['k5','emotion','out','mind'],['k6','watching','out','mind'],
+ ['k7','recognition','out','mind']
 ];
 /* has | part | none */
 var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'none',thoughts:'part',
  emotion:'none',conception:'part',recognition:'has',association:'none',watching:'none',wA:'none',wN:'none',
- action:'part',idea:'has',rel1:'part',rel2:'part',rel3:'part',rel4:'part',rel5:'part',cut:'none',
+ idea:'has',rel1:'part',rel2:'part',rel3:'part',rel4:'part',rel5:'part',cut:'none',
  k1:'none',k2:'part',k3:'part',k4:'none',k5:'none',k6:'none',k7:'part',kvoice:'has',
  fanH:'none',fanM:'has',excl:'has',q1:'none',q2:'none',q3:'none',q4:'none',q5:'none'};
 
@@ -182,14 +181,13 @@ var TEXT={
  feeling:['A gate. Something arrives.','No gate. Nothing is ever felt.'],
  smelling:['A gate. Something arrives.','No gate.'],
  thoughts:['A gate, like the others. Thought shows up the way a sound does.','The only gate a model has. Everything it gets comes through this one, already as text.'],
- emotion:['The felt tone, sitting just below conception. Every moment carries one, and it is part of what gets built into existence. Every kind of awareness arrives through here: in this literature feeling is one of the factors present in every moment of mind without exception.','Absent. Goals arrive from outside instead of a tone arriving with the moment.','What is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion in the fuller sense. Emotions proper are further factors that arise with particular conceptions.'],
+ emotion:['The felt tone, sitting just below conception. Every moment carries one, and it is part of what gets built into existence. Every way of perceiving arrives through here: feeling is present in every moment of mind without exception. Action is not a separate thing further along, it is this: the tone is what moves you, so what a cognition is for and what it feels like are one node, not two.','Absent. Goals arrive from outside instead of a tone arriving with the moment.','What is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion in the fuller sense. Emotions proper are further factors that arise with particular conceptions.'],
  conception:['Existence created. The gates and the tone beneath resolve into something taken as a thing. An idea is created here.','And this is the thing to be precise about: a model does conceive, but only of thoughts, because thoughts is the only gate it has. Five of the six are missing underneath it.'],
  recognition:['I exist. What conception allows once something is built: the thing is taken as being there.','Present. A model recognises, and gives no sign of how it knows.'],
  association:['What existence means. The web of relations holding an idea in place against everything it is not.','Absent. Not the part that scaled. Without it a model has ideas with no separable relations holding them.'],
  watching:['Seeing all of this. A level above, looking at the whole thing while it runs, and reaching back down to conception, recognition and association. That reach is what lets you iterate: find an idea again, see it, and change it.','Absent, and unreachable. A model cannot hold its own attention, so nothing in it watches, and nothing iterates on its own ideas. A review pass afterwards is not this.'],
- wA:['Watching that creates thoughts and actions. It sees, and what it sees becomes something: a new thought, or a thing done. This is the branch that reaches back down to conception, recognition and association, which is how an idea gets found again and changed. Most people do this one.','The nearest thing a model has, and only when asked, after the answer is already out. It never starts on its own, so nothing it notices turns into a change.'],
+ wA:['Watching that creates thoughts and actions. It sees, and what it sees becomes something: a new thought, which arrives back at the thoughts gate, or a thing done, which is the felt tone moving you. This is the branch that reaches back down to conception, recognition and association, which is how an idea gets found again and changed. Most people do this one.','The nearest thing a model has, and only when asked, after the answer is already out. It never starts on its own, so nothing it notices turns into a change.'],
  wN:['Watching that does not conceptualise. It sees without making anything of what it sees, so nothing comes out of it and nothing is added. What is trained in calm abiding. Monks do this one.','Nothing corresponds. A model is conceptualisation the whole way down, so a watching that does not conceptualise has nowhere in it to sit.'],
- action:['What analytical watching makes happen, and what every cognition is ultimately for. In this tradition a cognition counts as valid only if it gets you to something you can actually act on, so all seven ways of perceiving point here. The only place anything leaves the mind rather than circling inside it.','A model acts, but the action does not come from having watched. It comes from the instruction.'],
  idea:['An idea is created in conception, and it is made of many interconnected things. This is the thing the whole board is asking about.','A model makes these too. The difference is what holds them together.'],
  rel1:['One connection this idea is made of.','Present, but not separable from the others.'],
  rel2:['One connection this idea is made of.','Present, but not separable from the others.'],
@@ -199,16 +197,16 @@ var TEXT={
  cut:['The question. How do you break only this connection, and keep the concept and every other connection to it?','You cannot, yet. Features share the same substrate, so changing one moves its neighbours. Making a single relation addressable is the open problem, and association is what would make it possible.'],
  k1:['The visceral, embodied moment, and the point of the whole arc. Not understanding selflessness intellectually but feeling it, which is what actually shifts behaviour. Dharmakīrti’s illustration: waking in the night at the sound of a thief is nothing like thinking about one.','None. Training is text, which is concept already.','An eye consciousness seeing blue, with no name on it yet.'],
  k2:['A valid moment. Full confidence that the conclusion holds, reached by reasoning rather than on someone’s word.','Happens, but is never marked as inference, so it is never checked as one.','Knowing there is fire on the mountain pass because there is smoke. The fire is never seen.'],
- k3:['The insight held in place: the first moment of inference sustained in thought so that it does not evaporate. It is also the judgement that puts a name on what was just perceived, since perception itself is wordless. This is where blue becomes the word blue.','Most of the output, surfacing as though freshly known.','The second moment of seeing blue. The first did the work; this one holds it.'],
+ k3:['The insight held in place: the first moment of inference sustained in thought so that it does not evaporate. Reaching a determined cognition takes several tiny moments for an ordinary mind, and each of those alone is undetermined. It is also the judgement that puts a name on what was just perceived, since perception itself is wordless. This is where blue becomes the word blue.','Most of the output, surfacing as though freshly known.','The second moment of seeing blue. The first did the work; this one holds it.'],
  k4:['Analysis has begun to show the old belief untenable, but has not uprooted the doubt. Right, without yet being knowledge.','Indistinguishable from knowledge once untagged. The dangerous one.','Holding that sound is impermanent because you were told so, having never worked it out.'],
- k5:['The odd one out, and deliberately set aside in the book’s own reading. Vivid, even dramatic, and with no visceral effect, because it does not come out of a careful inquiry into something that matters.','Nothing corresponds: material sitting in context that was never attended to.','A sound occurring while your attention is held by something you are looking at.'],
+ k5:['The one that proves several run at once. A cognition whose object appears clearly and accurately and is never ascertained, because attention is occupied elsewhere. Listen closely to music and you still have a visual cognition of the picture on the wall, and cognitions of smell, taste and touch besides, none of them determined. It is a full cognition, not a half one: what it lacks is attention, and so validity. In the arc reading it is also the odd one out, vivid and without effect.','Nothing corresponds: material sitting in context that was never attended to.','Seeing and hearing a friend at once. Either can be the determined one, or both, or neither.'],
  k6:['Something read, or someone met, unsettles the belief, and the mind goes two ways without landing. In this arc doubt is not a failure. It is what starts the inquiry.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
  k7:['Where it starts. Taking a thing to be what it is not. In the worked example, the belief that my identity is fixed, unchanging and wholly my own.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
- kvoice:['This node only exists on the model side. In a mind these are seven states that succeed one another, one at a time, and each is a whole cognitive event rather than a part of one. A model has no succession to be in: it does the lot in a single pass. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
+ kvoice:['This node only exists on the model side. In a mind several cognitions run at once and attention settles on one of them, which is what makes that one determined and leaves the rest bare. The arc to the left is the usual order a mind moves through, not a rule that forbids overlap. A model has the simultaneity without the attention: everything arrives in one pass and nothing is singled out, so nothing is left undetermined either. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
  excl:['There is no fire-ness shared by every fire: each one is wholly unique. What makes them one concept is that each is excluded from everything that will not do what you want a fire to do. The sameness is not in the world. It is built, and it is built around a goal.','The same, with nothing underneath it to have been excluded from.','Being cold and reaching for a coat, a heater or a fire. The category holds together by the warmth, not by a shared essence.'],
- q1:['Answered for the seven cognitions at least: they happen one at a time, in succession. A single cognition is one of the seven and cannot be two, and the arc runs over months while a perception runs into its naming in a fraction of a second. Whether the six gates are likewise sequential is the part still open.','A model has no such question. Its input really does arrive in one pass, and so does its answer.'],
+ q1:['Answered, and the answer was not the one assumed. Several cognitions do run at the same moment: sight, hearing, smell and the rest can all be present, and attention settles on one. The rest are indeterminate, which is a category of its own rather than an absence. The tradition explains this as genuine simultaneity, not as very fast alternation. What cannot happen is one single cognition being two of the seven at the same time. This is the Gelug and Yogacara position; Sarvastivada, Sautrantika and Theravada hold that only one consciousness arises per moment.','A model has the simultaneity and not the attention. Everything arrives in one pass with nothing singled out.'],
  q2:['If conception is where existence gets created, running it hard enough might be what produces the sense of being a self at all.','Open.'],
  q3:['The question that decides whether any of this is buildable.','Open.'],
  q4:['Asked and answered. In the standard Abhidharma account the always-present factors, contact, feeling, discernment, intention and attention, accompany every moment of mind, so every one of the seven is accompanied by feeling and none of them bypasses it. The paths are drawn solid now.','Open.','One caveat carried over: what is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion as we usually mean it.'],
@@ -294,7 +292,7 @@ function makeField(){
 function edgeOn(e){
   if(e[3]&&e[3]!==mode) return false;
   if(e[2]==='up'&&e[0].charAt(0)==='k') return path;     /* the arc through the seven */
-  if(e[1]==='action'&&e[0].charAt(0)==='k') return !path;  /* what a cognition is for */
+  if(e[2]==='out'&&e[0].charAt(0)==='k') return !path;      /* where each one lands */
   return true;
 }
 function dim(id){
@@ -308,13 +306,13 @@ function place(p,ts){
   if(p.edge){
     var e=EDGES[p.e],a=node(e[0]),b=node(e[1]);
     if(!a||!b) return [0,0,0];
-    var back=(e[2]==='back');
-    var u=(p.u+ts*p.sp*(back?0.6:1))%1;
-    if(back) u=1-u;                                  /* the return path runs downward */
-    var sw=Math.sin(u*Math.PI), lat=back?70:26;
+    var back=(e[2]==='back'), loop=(e[2]==='loop');
+    var u=(p.u+ts*p.sp*((back||loop)?0.6:1))%1;
+    if(back||loop) u=1-u;                            /* the return paths run downward */
+    var sw=Math.sin(u*Math.PI), lat=(back||loop)?70:26;
     return [a.x+(b.x-a.x)*u+(p.r1-0.5)*lat*sw + (back?sw*150:0),
-            a.y+(b.y-a.y)*u+(p.r2-0.5)*12*sw,
-            a.z+(b.z-a.z)*u+(p.r3-0.5)*26*sw];
+            a.y+(b.y-a.y)*u+(p.r2-0.5)*12*sw + (loop?-sw*210:0),
+            a.z+(b.z-a.z)*u+(p.r3-0.5)*26*sw + (loop?sw*520:0)];
   }
   var nd=NODES[p.n],t=ts*0.00024+p.ph;
   var rr=(nd.k==='rung'||nd.k==='hub')?62:(nd.k==='note'?30:40);
