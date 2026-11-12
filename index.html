@@ -95,7 +95,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var REGIONS=[
  {id:'ladder', t:'How existence gets built and watched', x:0,    y:-40},
  {id:'idea',   t:'An idea and its connections',          x:880,  y:60},
- {id:'know',   t:'Seven ways of perceiving, and where each lands',x:-1080,y:-60},
+ {id:'know',   t:'Seven ways of perceiving the world',    x:-1080,y:-60},
  {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
  {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
@@ -162,9 +162,6 @@ var EDGES=[
  ['kvoice','recognition','out','model'],
  ['k7','k6','up','mind'],['k6','k4','up','mind'],['k4','k2','up','mind'],
  ['k2','k3','up','mind'],['k3','k1','up','mind'],
- ['k1','emotion','out','mind'],['k2','watching','out','mind'],['k3','recognition','out','mind'],
- ['k4','watching','out','mind'],['k5','emotion','out','mind'],['k6','watching','out','mind'],
- ['k7','recognition','out','mind']
 ];
 /* has | part | none */
 var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'none',thoughts:'part',
@@ -201,7 +198,7 @@ var TEXT={
  k5:['The one that proves several run at once. A cognition whose object appears clearly and accurately and is never ascertained, because attention is occupied elsewhere. Listen closely to music and you still have a visual cognition of the picture on the wall, and cognitions of smell, taste and touch besides, none of them determined. It is a full cognition, not a half one: what it lacks is attention, and so validity. In the arc reading it is also the odd one out, vivid and without effect.','Nothing corresponds: material sitting in context that was never attended to.','Seeing and hearing a friend at once. Either can be the determined one, or both, or neither.'],
  k6:['Something read, or someone met, unsettles the belief, and the mind goes two ways without landing. In this arc doubt is not a failure. It is what starts the inquiry.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
  k7:['Where it starts. Taking a thing to be what it is not. In the worked example, the belief that my identity is fixed, unchanging and wholly my own.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
- kvoice:['This node only exists on the model side. In a mind several cognitions run at once and attention settles on one of them, which is what makes that one determined and leaves the rest bare. The arc to the left is the usual order a mind moves through, not a rule that forbids overlap. A model has the simultaneity without the attention: everything arrives in one pass and nothing is singled out, so nothing is left undetermined either. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
+ kvoice:['These seven are classifications, not stages and not parts. They sort cognitions by how each one engages its object, so none of them feeds anything: a cognition is one of the seven the way a sound is loud, as a description of the whole and not a component with an output. Any of them is a complete pass through the ladder. This node only exists on the model side. In a mind several cognitions run at once and attention settles on one of them, which is what makes that one determined and leaves the rest bare. The arc to the left is the usual order a mind moves through, not a rule that forbids overlap. A model has the simultaneity without the attention: everything arrives in one pass and nothing is singled out, so nothing is left undetermined either. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
  excl:['There is no fire-ness shared by every fire: each one is wholly unique. What makes them one concept is that each is excluded from everything that will not do what you want a fire to do. The sameness is not in the world. It is built, and it is built around a goal.','The same, with nothing underneath it to have been excluded from.','Being cold and reaching for a coat, a heater or a fire. The category holds together by the warmth, not by a shared essence.'],
@@ -290,8 +287,7 @@ function makeField(){
 }
 function edgeOn(e){
   if(e[3]&&e[3]!==mode) return false;
-  if(e[2]==='up'&&e[0].charAt(0)==='k') return path;     /* the arc through the seven */
-  if(e[2]==='out'&&e[0].charAt(0)==='k') return !path;      /* where each one lands */
+  if(e[2]==='up'&&e[0].charAt(0)==='k') return path;     /* the usual order, laid over them */
   return true;
 }
 function dim(id){

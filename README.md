@@ -74,7 +74,7 @@ Everything sits on one board, laid out in regions:
 
 - **How existence gets built and watched** — the ladder, at the centre
 - **An idea and its connections** — hanging off conception, where an idea is made
-- **Seven ways of perceiving, and a path through them** — both readings at once, with **Path** switching between them
+- **Seven ways of perceiving the world** — classifications, not stages, with **Path** laying the usual order over them
 - **How much arrives, and how fast** — the two fans from the sheet
 - **Where a concept comes from** — built by exclusion
 - **Still open** — the questions from the margins
@@ -148,6 +148,13 @@ palette". The Very brand rules in `rules/` govern Very work only.
   factors (contact, feeling, discernment, intention, attention) accompany every
   moment of mind, so every kind of awareness is accompanied by feeling. The paths
   are drawn solid.
+- **The seven are classifications and have no outputs.** Blo rig divides cognition
+  by how it engages its object, and none of the seven is a mind or a mental
+  factor: each is a whole composite. A cognition is one of the seven the way a
+  sound is loud, as a description of the whole rather than a part with an output.
+  Any of them is a complete pass through the ladder. Earlier versions drew edges
+  from them into Emotion, then into Watching and Recognition. All of that was
+  invented and is gone.
 - A node can read differently in the two views. Model-side facts must not appear
   in the mind view: the seven ways of knowing were labelled "how a model emits
   all seven" in both, which is the opposite of what a mind does with them.
