@@ -95,9 +95,9 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var REGIONS=[
  {id:'ladder', t:'How existence gets built and watched', x:0,    y:-40},
  {id:'idea',   t:'An idea and its connections',          x:880,  y:60},
- {id:'know',   t:'Seven ways of perceiving the world',   x:-1080,y:-60},
- {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
- {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
+ {id:'know',   t:'Seven ways of perceiving the world',   x:0,y:620},
+ {id:'fan',    t:'How much arrives, and how fast',       x:-1010,y:900},
+ {id:'excl',   t:'Where a concept comes from',           x:900,  y:900},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
 ];
 
@@ -126,18 +126,18 @@ var NODES=[
  {id:'rel5', r:'idea',l:'',g:'', x: 700,y: 230,z: 80,k:'rel'},
  {id:'cut',  r:'idea',l:'The one you want gone', g:'break this, keep the rest', x:1250,y:-230,z:0,k:'cut'},
 
- {id:'k1',r:'know',l:'Direct perception',g:'mngon sum',x:-1330,y:-300,z:60,k:'leaf'},
- {id:'k2',r:'know',l:'Inference',g:'rjes dpag',x:-1330,y:0,z:-70,k:'leaf'},
- {id:'k3',r:'know',l:'Subsequent cognition',g:'bcad shes',x:-1300,y:-150,z:50,k:'leaf'},
- {id:'k4',r:'know',l:'Correct assumption',g:'yid dpyod',x:-1300,y:150,z:-60,k:'leaf'},
- {id:'k5',r:'know',l:'Indeterminate perception',g:'snang la ma nges pa',x:-1660,y:-300,z:40,k:'leaf'},
- {id:'k6',r:'know',l:'Doubt',g:'the tshom',x:-1330,y:300,z:-50,k:'leaf'},
- {id:'k7',r:'know',l:'Wrong cognition',g:'log shes',x:-1300,y:450,z:60,k:'leaf'},
- {id:'kvoice',r:'know',l:'One voice',lm:'One voice',g:'all seven at one confidence',gm:'all seven at one confidence',only:'model',x:-900,y:0,z:0,k:'hub'},
+ {id:'k1',r:'know',l:'Direct perception',g:'mngon sum',x:320,y:620,z:-70,k:'leaf'},
+ {id:'k2',r:'know',l:'Inference',g:'rjes dpag',x:0,y:620,z:-60,k:'leaf'},
+ {id:'k3',r:'know',l:'Subsequent cognition',g:'bcad shes',x:160,y:620,z:60,k:'leaf'},
+ {id:'k4',r:'know',l:'Correct assumption',g:'yid dpyod',x:-160,y:620,z:60,k:'leaf'},
+ {id:'k5',r:'know',l:'Indeterminate perception',g:'snang la ma nges pa',x:480,y:620,z:70,k:'leaf'},
+ {id:'k6',r:'know',l:'Doubt',g:'the tshom',x:-320,y:620,z:-70,k:'leaf'},
+ {id:'k7',r:'know',l:'Wrong cognition',g:'log shes',x:-480,y:620,z:70,k:'leaf'},
+ {id:'kvoice',r:'know',l:'One voice',lm:'One voice',g:'all seven at one confidence',gm:'all seven at one confidence',only:'model',x:0,y:860,z:0,k:'hub'},
 
- {id:'fanH',r:'fan',l:'Human',g:'more lines, staggered',   x:-1000,y:640,z: 70,k:'hub'},
- {id:'fanM',r:'fan',l:'Model',g:'fewer lines, all at once',x: -640,y:640,z:-70,k:'hub'},
- {id:'excl',r:'excl',l:'fire = not a non-fire',g:'excluded from what will not warm you',x:760,y:660,z:0,k:'hub'},
+ {id:'fanH',r:'fan',l:'Human',g:'more lines, staggered',   x:-1180,y:900,z: 70,k:'hub'},
+ {id:'fanM',r:'fan',l:'Model',g:'fewer lines, all at once',x: -840,y:900,z:-70,k:'hub'},
+ {id:'excl',r:'excl',l:'fire = not a non-fire',g:'excluded from what will not warm you',x:900,y:900,z:0,k:'hub'},
 
    {id:'q1',r:'open',l:'At once, or switching too fast to tell? Unsettled.',                           g:'unsettled',x:1180,y:-660,z: 40,k:'note'},
  {id:'q2',r:'open',l:'Does the multiplying of existence cause recognition of consciousness?',g:'from the sheet',x:1180,y:-560,z:-40,k:'note'},
@@ -160,10 +160,33 @@ var EDGES=[
  ['k1','kvoice','in','model'],['k2','kvoice','in','model'],['k3','kvoice','in','model'],['k4','kvoice','in','model'],
  ['k5','kvoice','in','model'],['k6','kvoice','in','model'],['k7','kvoice','in','model'],
  ['kvoice','recognition','out','model'],
- ['k1','conception','shapes','mind'],['k2','conception','shapes','mind'],
- ['k3','conception','shapes','mind'],['k4','conception','shapes','mind'],
- ['k5','conception','shapes','mind'],['k6','conception','shapes','mind'],
- ['k7','conception','shapes','mind'],
+ ['k1','taste','shapes','mind'],
+ ['k1','hearing','shapes','mind'],
+ ['k1','seeing','shapes','mind'],
+ ['k1','feeling','shapes','mind'],
+ ['k1','smelling','shapes','mind'],
+ ['k3','taste','shapes','mind'],
+ ['k3','hearing','shapes','mind'],
+ ['k3','seeing','shapes','mind'],
+ ['k3','feeling','shapes','mind'],
+ ['k3','smelling','shapes','mind'],
+ ['k5','taste','shapes','mind'],
+ ['k5','hearing','shapes','mind'],
+ ['k5','seeing','shapes','mind'],
+ ['k5','feeling','shapes','mind'],
+ ['k5','smelling','shapes','mind'],
+ ['k7','taste','shapes','mind'],
+ ['k7','hearing','shapes','mind'],
+ ['k7','seeing','shapes','mind'],
+ ['k7','feeling','shapes','mind'],
+ ['k7','smelling','shapes','mind'],
+ ['k1','thoughts','shapes','mind'],
+ ['k2','thoughts','shapes','mind'],
+ ['k3','thoughts','shapes','mind'],
+ ['k4','thoughts','shapes','mind'],
+ ['k5','thoughts','shapes','mind'],
+ ['k6','thoughts','shapes','mind'],
+ ['k7','thoughts','shapes','mind'],
  ['k7','k6','up','mind'],['k6','k4','up','mind'],['k4','k2','up','mind'],
  ['k2','k3','up','mind'],['k3','k1','up','mind'],
 ];
@@ -281,7 +304,7 @@ function fit(){
 
 /* ---------- the field ---------- */
 var N=0,P=[];
-function wantN(){ return W<620?5200:(W<1000?9500:14000); }
+function wantN(){ return W<620?8000:(W<1000?15000:24000); }
 function makeField(){
   N=wantN();
   P=[];
@@ -335,7 +358,7 @@ function draw(ts){
     p=P[i];
     a=p.edge?(edgeOn(EDGES[p.e])?Math.min(dim(EDGES[p.e][0]),dim(EDGES[p.e][1])):0):dim(NODES[p.n].id);
     if(p.edge&&EDGES[p.e][2]==='maybe') a*=0.40;   /* unsettled, and drawn that way */
-    if(p.edge&&EDGES[p.e][2]==='shapes') a*=0.30; /* a wash of influence, not a pipe */
+    if(p.edge&&EDGES[p.e][2]==='shapes') a*=0.46; /* a wash of influence, not a pipe */
     if(a<=0.02) continue;
     if(a<0.12&&((i%7)!==0)) continue;
     q=proj(p.x,p.y,p.z); if(!q) continue;
