@@ -25,10 +25,19 @@ Read Fay's sheet bottom to top. It ascends.
 ```
 
 Six gates feed **emotion**, the felt tone sitting just below. Emotion feeds
-**conception**, which is existence created. Conception allows **recognition**,
-which is knowing it exists. Recognition allows **association**, which is what
-existence means. And **watching** sees all of it, in two kinds: the analytical
-watching that examines, and the non-analytical watching that rests.
+**conception**, which is existence created, and where an idea is made. Conception
+allows **recognition**, which is knowing it exists. Recognition allows
+**association**, which is what existence means. And **watching** sees all of it.
+
+Watching has two kinds, and the difference decides the shape of the whole thing:
+
+- **Non-analytical** watching does not conceptualise. It sees without making
+  anything of what it sees, so nothing comes out of it. Monks do this one. On the
+  board it has no outgoing paths at all.
+- **Analytical** watching creates thoughts and actions. What it sees becomes
+  something: a new thought, or a thing done. It is the branch that reaches back
+  down to conception, recognition and association, and back round to the thoughts
+  gate, which is how an idea gets found again and changed.
 
 ## The argument
 
@@ -37,10 +46,15 @@ thoughts and nothing else, because thoughts is the only one of the six gates it
 has. Five are missing underneath it, and that is visible on the board.
 
 It has no emotion beneath and no association above, so it never reaches
-watching. **Watching reaches back down** to conception, recognition and
-association, and that reach is what lets you iterate on an idea: find it again,
-see it, change it. A model cannot hold its own attention, so nothing in it
-watches, and nothing iterates on its own ideas.
+watching. **Analytical watching reaches back down** to conception, recognition
+and association, and that reach is what lets you iterate on an idea: find it
+again, see it, change it. A model cannot hold its own attention, so nothing in
+it watches, and nothing iterates on its own ideas. Its nearest version only runs
+when asked, after the answer is already out.
+
+Non-analytical watching is the sharper absence. A model is conceptualisation the
+whole way down, so a watching that does not conceptualise has nowhere in it to
+sit at all.
 
 An idea is created in **conception**, not association. Association is the web of
 relations that holds it in place against everything it is not. A model does not
@@ -103,6 +117,11 @@ palette". The Very brand rules in `rules/` govern Very work only.
 - An idea is created in conception. An earlier version hung it off association.
 - A model's conception is partial, not absent and not whole: it conceives of
   thoughts only.
+- The return paths belong to analytical watching, not to watching in general.
+  Non-analytical watching produces nothing by definition.
+- **Action** is on the board as my inference from "creates thoughts and actions".
+  It is the only place anything leaves the mind rather than circling inside it.
+  Easy to remove if it is not wanted.
 - Earlier versions also had association as "present and strong, the part that
   scaled". It is not. A model does conception and recognition only.
 - Node names draw to a separate overlay canvas, which must be cleared fully each

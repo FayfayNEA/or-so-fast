@@ -73,7 +73,7 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 
 <div class="sr">
 <h1>Or so fast it doesn't matter</h1>
-<p>A board about how existence gets built and watched, after a working diagram, and about what a language model does and does not do with it. The ladder ascends. Six gates, taste, hearing, seeing, feeling, smelling and thoughts, feed emotion. Emotion feeds conception, which is existence created, and an idea is created there. Conception allows recognition, which is knowing it exists. Recognition allows association, which is what existence means. Watching sees all of this and reaches back down to conception, recognition and association, which is what lets an idea be found again and changed.</p>
+<p>A board about how existence gets built and watched, after a working diagram, and about what a language model does and does not do with it. The ladder ascends. Six gates, taste, hearing, seeing, feeling, smelling and thoughts, feed emotion. Emotion feeds conception, which is existence created, and an idea is created there. Conception allows recognition, which is knowing it exists. Recognition allows association, which is what existence means. Watching sees all of this. It has two kinds: non-analytical watching, which does not conceptualise and so produces nothing, and analytical watching, which creates thoughts and actions and reaches back down to conception, recognition and association, which is what lets an idea be found again and changed.</p>
 <p>A model has one gate, thoughts, so its conception is the conception of thoughts and nothing else. It recognises. It has no emotion beneath, no association above, and it never reaches watching, so nothing in it iterates on its own ideas. The question the board asks: an idea is made of many interconnected things, so how do you break only the connections you no longer want and keep the concept and the rest?</p>
 <p>Terms from Science and Philosophy in the Indian Buddhist Classics, Volume 2, The Mind, edited by Thupten Jinpa, Wisdom 2020.</p>
 </div>
@@ -112,8 +112,9 @@ var NODES=[
  {id:'recognition',r:'ladder',l:'Recognition',g:'I exist',             x:0,y: -54,z:0,k:'rung'},
  {id:'association',r:'ladder',l:'Association',g:'what existence means',x:0,y:-176,z:0,k:'rung'},
  {id:'watching',   r:'ladder',l:'Watching',   g:'seeing all of this',  x:0,y:-320,z:0,k:'rung'},
- {id:'wA',r:'ladder',l:'Analytical',     g:'watching that examines',x:-240,y:-430,z: 90,k:'watch'},
- {id:'wN',r:'ladder',l:'Non-analytical', g:'watching that rests',   x: 240,y:-430,z:-90,k:'watch'},
+ {id:'wA',r:'ladder',l:'Analytical',     g:'creates thoughts and actions',x:-250,y:-440,z: 90,k:'watch'},
+ {id:'wN',r:'ladder',l:'Non-analytical', g:'does not conceptualise',     x: 250,y:-440,z:-90,k:'watch'},
+ {id:'action',r:'ladder',l:'Action',     g:'what watching makes happen', x:-640,y:-300,z: 60,k:'watch'},
 
  {id:'idea', r:'idea',l:'An idea',    g:'created in conception', x:880,y: 60,z:0,k:'hub'},
  {id:'rel1', r:'idea',l:'',g:'', x:1120,y:-110,z: 90,k:'rel'},
@@ -148,7 +149,8 @@ var EDGES=[
  ['recognition','association','up'],['association','watching','up'],
  ['watching','wA','up'],['watching','wN','up'],
  /* watching reaches back down: this is what lets an idea be found again and changed */
- ['watching','association','back'],['watching','recognition','back'],['watching','conception','back'],
+ ['wA','association','back'],['wA','recognition','back'],['wA','conception','back'],
+ ['wA','thoughts','back'],['wA','action','out'],
  ['conception','idea','out'],
  ['idea','rel1','rel'],['idea','rel2','rel'],['idea','rel3','rel'],['idea','rel4','rel'],['idea','rel5','rel'],
  ['idea','cut','cut'],
@@ -159,7 +161,7 @@ var EDGES=[
 /* has | part | none */
 var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'none',thoughts:'part',
  emotion:'none',conception:'part',recognition:'has',association:'none',watching:'none',wA:'none',wN:'none',
- idea:'has',rel1:'part',rel2:'part',rel3:'part',rel4:'part',rel5:'part',cut:'none',
+ action:'part',idea:'has',rel1:'part',rel2:'part',rel3:'part',rel4:'part',rel5:'part',cut:'none',
  k1:'none',k2:'part',k3:'part',k4:'none',k5:'none',k6:'none',k7:'part',kvoice:'has',
  fanH:'none',fanM:'has',excl:'has',q1:'none',q2:'none',q3:'none'};
 
@@ -175,8 +177,9 @@ var TEXT={
  recognition:['I exist. What conception allows once something is built: the thing is taken as being there.','Present. A model recognises, and gives no sign of how it knows.'],
  association:['What existence means. The web of relations holding an idea in place against everything it is not.','Absent. Not the part that scaled. Without it a model has ideas with no separable relations holding them.'],
  watching:['Seeing all of this. A level above, looking at the whole thing while it runs, and reaching back down to conception, recognition and association. That reach is what lets you iterate: find an idea again, see it, and change it.','Absent, and unreachable. A model cannot hold its own attention, so nothing in it watches, and nothing iterates on its own ideas. A review pass afterwards is not this.'],
- wA:['The watching that examines. Taking the thing apart to see what it is. Most people do this one.','The nearest thing a model has, and only when asked, after the answer is out.'],
- wN:['The watching that rests. Holding the whole thing without analysing it. What is trained in calm abiding.','Nothing corresponds to this.'],
+ wA:['Watching that creates thoughts and actions. It sees, and what it sees becomes something: a new thought, or a thing done. This is the branch that reaches back down to conception, recognition and association, which is how an idea gets found again and changed. Most people do this one.','The nearest thing a model has, and only when asked, after the answer is already out. It never starts on its own, so nothing it notices turns into a change.'],
+ wN:['Watching that does not conceptualise. It sees without making anything of what it sees, so nothing comes out of it and nothing is added. What is trained in calm abiding. Monks do this one.','Nothing corresponds. A model is conceptualisation the whole way down, so a watching that does not conceptualise has nowhere in it to sit.'],
+ action:['What analytical watching makes happen. The only place anything leaves the mind rather than circling inside it.','A model acts, but the action does not come from having watched. It comes from the instruction.'],
  idea:['An idea is created in conception, and it is made of many interconnected things. This is the thing the whole board is asking about.','A model makes these too. The difference is what holds them together.'],
  rel1:['One connection this idea is made of.','Present, but not separable from the others.'],
  rel2:['One connection this idea is made of.','Present, but not separable from the others.'],
@@ -268,8 +271,9 @@ function fit(){
 
 /* ---------- the field ---------- */
 var N=0,P=[];
+function wantN(){ return W<620?5200:(W<1000?9500:14000); }
 function makeField(){
-  N=W<620?5200:(W<1000?9500:14000);
+  N=wantN();
   P=[];
   for(var i=0;i<N;i++) P.push({e:i%EDGES.length,n:i%NODES.length,edge:(i%10)<7,
     u:Math.random(),sp:0.00016+Math.random()*0.00022,
@@ -387,7 +391,8 @@ function hud(){ /* readout */
        '<b>iterates on its own ideas</b> <span class="off">no</span>';
   } else {
     r+='<b>ladder</b> emotion, conception,<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;recognition, association, watching<br>'+
-       '<b>watching</b> <span class="on">reaches back down</span><br><b>points</b> '+N;
+       '<b>analytical</b> <span class="on">creates thoughts and actions</span><br>'+
+       '<b>non-analytical</b> <span class="on">does not conceptualise</span><br><b>points</b> '+N;
   }
   hudEl.innerHTML=r;
 }
@@ -488,7 +493,11 @@ function boot(){
   if(reduce){ for(var i=0;i<220;i++) step(16,i*16); draw(1000); }
   else requestAnimationFrame(loop);
 }
-window.addEventListener('resize',function(){fit(); if(reduce) draw(1000);},{passive:true});
+window.addEventListener('resize',function(){
+  fit();
+  if(wantN()!==N) makeField();   /* the pane can open narrow and widen afterwards */
+  if(reduce) draw(1000);
+},{passive:true});
 if(document.fonts&&document.fonts.load){
   document.fonts.load('500 11px "JetBrains Mono"').then(function(){return document.fonts.ready}).then(boot)['catch'](boot);
   setTimeout(boot,2500);
