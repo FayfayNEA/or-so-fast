@@ -160,6 +160,10 @@ var EDGES=[
  ['k1','kvoice','in','model'],['k2','kvoice','in','model'],['k3','kvoice','in','model'],['k4','kvoice','in','model'],
  ['k5','kvoice','in','model'],['k6','kvoice','in','model'],['k7','kvoice','in','model'],
  ['kvoice','recognition','out','model'],
+ ['k1','conception','shapes','mind'],['k2','conception','shapes','mind'],
+ ['k3','conception','shapes','mind'],['k4','conception','shapes','mind'],
+ ['k5','conception','shapes','mind'],['k6','conception','shapes','mind'],
+ ['k7','conception','shapes','mind'],
  ['k7','k6','up','mind'],['k6','k4','up','mind'],['k4','k2','up','mind'],
  ['k2','k3','up','mind'],['k3','k1','up','mind'],
 ];
@@ -178,7 +182,7 @@ var TEXT={
  smelling:['A gate. Something arrives.','No gate.'],
  thoughts:['A gate, like the others. Thought shows up the way a sound does.','The only gate a model has. Everything it gets comes through this one, already as text.'],
  emotion:['The felt tone, sitting just below conception. Every moment carries one, and it is part of what gets built into existence. Every way of perceiving arrives through here: feeling is present in every moment of mind without exception. Action is not a separate thing further along, it is this: the tone is what moves you, so what a cognition is for and what it feels like are one node, not two.','Absent. Goals arrive from outside instead of a tone arriving with the moment.','What is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion in the fuller sense. Emotions proper are further factors that arise with particular conceptions.'],
- conception:['Existence created. The gates and the tone beneath resolve into something taken as a thing. An idea is created here.','And this is the thing to be precise about: a model does conceive, but only of thoughts, because thoughts is the only gate it has. Five of the six are missing underneath it.'],
+ conception:['Existence created. The gates and the tone beneath resolve into something taken as a thing, and an idea is created here. What arrives is also coloured by how it was perceived: a thing taken on good grounds and a thing merely assumed both get built, and they do not get built the same.','And this is the thing to be precise about: a model does conceive, but only of thoughts, because thoughts is the only gate it has. Five of the six are missing underneath it.'],
  recognition:['I exist. What conception allows once something is built: the thing is taken as being there.','Present. A model recognises, and gives no sign of how it knows.'],
  association:['What existence means. The web of relations holding an idea in place against everything it is not.','Absent. Not the part that scaled. Without it a model has ideas with no separable relations holding them.'],
  watching:['Seeing all of this. A level above, looking at the whole thing while it runs, and reaching back down to conception, recognition and association. That reach is what lets you iterate: find an idea again, see it, and change it.','Absent, and unreachable. A model cannot hold its own attention, so nothing in it watches, and nothing iterates on its own ideas. A review pass afterwards is not this.'],
@@ -198,7 +202,7 @@ var TEXT={
  k5:['The one that proves several run at once. A cognition whose object appears clearly and accurately and is never ascertained, because attention is occupied elsewhere. Listen closely to music and you still have a visual cognition of the picture on the wall, and cognitions of smell, taste and touch besides, none of them determined. It is a full cognition, not a half one: what it lacks is attention, and so validity. In the arc reading it is also the odd one out, vivid and without effect.','Nothing corresponds: material sitting in context that was never attended to.','Seeing and hearing a friend at once. Either can be the determined one, or both, or neither.'],
  k6:['Something read, or someone met, unsettles the belief, and the mind goes two ways without landing. In this arc doubt is not a failure. It is what starts the inquiry.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
  k7:['Where it starts. Taking a thing to be what it is not. In the worked example, the belief that my identity is fixed, unchanging and wholly my own.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
- kvoice:['These seven are classifications, not stages and not parts. They sort cognitions by how each one engages its object, so none of them feeds anything: a cognition is one of the seven the way a sound is loud, as a description of the whole and not a component with an output. Any of them is a complete pass through the ladder. This node only exists on the model side. In a mind several cognitions run at once and attention settles on one of them, which is what makes that one determined and leaves the rest bare. The arc to the left is the usual order a mind moves through, not a rule that forbids overlap. A model has the simultaneity without the attention: everything arrives in one pass and nothing is singled out, so nothing is left undetermined either. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
+ kvoice:['These seven are classifications rather than stages or parts: they sort cognitions by how each engages its object, and any one of them is already a complete pass through the ladder. But a label here is not inert. Which one you are under shapes what gets built, so the faint lines run to conception and the ladder carries the rest: what the world is taken to be is what the self is then taken to be. This node only exists on the model side. In a mind several cognitions run at once and attention settles on one of them, which is what makes that one determined and leaves the rest bare. The arc to the left is the usual order a mind moves through, not a rule that forbids overlap. A model has the simultaneity without the attention: everything arrives in one pass and nothing is singled out, so nothing is left undetermined either. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
  excl:['There is no fire-ness shared by every fire: each one is wholly unique. What makes them one concept is that each is excluded from everything that will not do what you want a fire to do. The sameness is not in the world. It is built, and it is built around a goal.','The same, with nothing underneath it to have been excluded from.','Being cold and reaching for a coat, a heater or a fire. The category holds together by the warmth, not by a shared essence.'],
@@ -288,6 +292,7 @@ function makeField(){
 function edgeOn(e){
   if(e[3]&&e[3]!==mode) return false;
   if(e[2]==='up'&&e[0].charAt(0)==='k') return path;     /* the usual order, laid over them */
+  if(e[2]==='shapes') return !path;                      /* influence, not conveyance */
   return true;
 }
 function dim(id){
@@ -330,6 +335,7 @@ function draw(ts){
     p=P[i];
     a=p.edge?(edgeOn(EDGES[p.e])?Math.min(dim(EDGES[p.e][0]),dim(EDGES[p.e][1])):0):dim(NODES[p.n].id);
     if(p.edge&&EDGES[p.e][2]==='maybe') a*=0.40;   /* unsettled, and drawn that way */
+    if(p.edge&&EDGES[p.e][2]==='shapes') a*=0.30; /* a wash of influence, not a pipe */
     if(a<=0.02) continue;
     if(a<0.12&&((i%7)!==0)) continue;
     q=proj(p.x,p.y,p.z); if(!q) continue;
