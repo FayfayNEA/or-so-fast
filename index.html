@@ -98,6 +98,7 @@ var REGIONS=[
  {id:'know',   t:'Seven ways of perceiving, and where each lands',x:-1080,y:-60},
  {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
  {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
+ {id:'bare',   t:'Four kinds of bare perception',        x:  70, y:1120},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
 ];
 
@@ -138,9 +139,14 @@ var NODES=[
  {id:'fanH',r:'fan',l:'Human',g:'more lines, staggered',   x:-1000,y:640,z: 70,k:'hub'},
  {id:'fanM',r:'fan',l:'Model',g:'fewer lines, all at once',x: -640,y:640,z:-70,k:'hub'},
 
+ {id:'b1',r:'bare',l:'Sensory',   g:'dbang mngon',          x:-150,y: 940,z: 60,k:'leaf'},
+ {id:'b2',r:'bare',l:'Mental',    g:'yid mngon',            x:-150,y:1060,z:-60,k:'leaf'},
+ {id:'b3',r:'bare',l:'Reflexive', g:'rang rig mngon sum',   x:-150,y:1180,z: 60,k:'leaf'},
+ {id:'b4',r:'bare',l:'Yogic',     g:'rnal byor mngon sum',  x:-150,y:1300,z:-60,k:'leaf'},
+ {id:'bare',r:'bare',l:'Bare cognition',g:'perception before any name',x: 290,y:1120,z:0,k:'hub'},
  {id:'excl',r:'excl',l:'fire = not a non-fire',g:'excluded from what will not warm you',x:760,y:660,z:0,k:'hub'},
 
-  {id:'q1',r:'open',l:'Several at once, with attention on one of them.',                           g:'answered',x:1180,y:-660,z: 40,k:'note'},
+   {id:'q1',r:'open',l:'Across the senses at once. Within one stream, in sequence.',                           g:'answered',x:1180,y:-660,z: 40,k:'note'},
  {id:'q2',r:'open',l:'Does the multiplying of existence cause recognition of consciousness?',g:'from the sheet',x:1180,y:-560,z:-40,k:'note'},
  {id:'q3',r:'open',l:'Can we lose the relation, not the component itself?',g:'from the sheet',x:1180,y:-460,z: 40,k:'note'},
  {id:'q4',r:'open',l:'All seven carry a felt tone. None bypasses it.',g:'settled',x:1180,y:-360,z:-40,k:'note'},
@@ -163,6 +169,8 @@ var EDGES=[
  ['kvoice','recognition','out','model'],
  ['k7','k6','up','mind'],['k6','k4','up','mind'],['k4','k2','up','mind'],
  ['k2','k3','up','mind'],['k3','k1','up','mind'],
+ ['b1','bare','in'],['b2','bare','in'],['b3','bare','in'],['b4','bare','in'],
+ ['bare','k1','out','mind'],
  ['k1','emotion','out','mind'],['k2','watching','out','mind'],['k3','recognition','out','mind'],
  ['k4','watching','out','mind'],['k5','emotion','out','mind'],['k6','watching','out','mind'],
  ['k7','recognition','out','mind']
@@ -172,7 +180,7 @@ var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'no
  emotion:'none',conception:'part',recognition:'has',association:'none',watching:'none',wA:'none',wN:'none',
  idea:'has',rel1:'part',rel2:'part',rel3:'part',rel4:'part',rel5:'part',cut:'none',
  k1:'none',k2:'part',k3:'part',k4:'none',k5:'none',k6:'none',k7:'part',kvoice:'has',
- fanH:'none',fanM:'has',excl:'has',q1:'none',q2:'none',q3:'none',q4:'none',q5:'none'};
+ fanH:'none',fanM:'has',excl:'has',b1:'none',b2:'none',b3:'none',b4:'none',bare:'none',q1:'none',q2:'none',q3:'none',q4:'none',q5:'none'};
 
 var TEXT={
  taste:['A gate. Something arrives.','No gate here. Nothing arrives by taste.'],
@@ -206,10 +214,15 @@ var TEXT={
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
  excl:['There is no fire-ness shared by every fire: each one is wholly unique. What makes them one concept is that each is excluded from everything that will not do what you want a fire to do. The sameness is not in the world. It is built, and it is built around a goal.','The same, with nothing underneath it to have been excluded from.','Being cold and reaching for a coat, a heater or a fire. The category holds together by the warmth, not by a shared essence.'],
- q1:['Answered, and the answer was not the one assumed. Several cognitions do run at the same moment: sight, hearing, smell and the rest can all be present, and attention settles on one. The rest are indeterminate, which is a category of its own rather than an absence. The tradition explains this as genuine simultaneity, not as very fast alternation. What cannot happen is one single cognition being two of the seven at the same time. This is the Gelug and Yogacara position; Sarvastivada, Sautrantika and Theravada hold that only one consciousness arises per moment.','A model has the simultaneity and not the attention. Everything arrives in one pass with nothing singled out.'],
+ q1:['Both, and the distinction is the answer. ACROSS THE SENSES, at once: the Gelug blo rig commentary has you listening to music while sight, smell, taste and touch are all cognising clearly at that same moment. Those others are non-determining, not absent. Attention is what makes one of them determined. WITHIN ONE STREAM, in sequence: a first moment of sensory bare cognition, then a mental bare cognition that is over very quickly, and only then any conceptualising. So the gates fire together and the climb is stepwise.','A model has the simultaneity and not the attention. Everything arrives in one pass with nothing singled out, so nothing is left undetermined either.'],
  q2:['If conception is where existence gets created, running it hard enough might be what produces the sense of being a self at all.','Open.'],
  q3:['The question that decides whether any of this is buildable.','Open.'],
  q4:['Asked and answered. In the standard Abhidharma account the always-present factors, contact, feeling, discernment, intention and attention, accompany every moment of mind, so every one of the seven is accompanied by feeling and none of them bypasses it. The paths are drawn solid now.','Open.','One caveat carried over: what is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion as we usually mean it.'],
+ b1:['One of your five sense consciousnesses taking an object freshly and correctly, with no conceptualising mixed in.','No sense faculty, so none of this.','The first moment of seeing the form of a clay jug.'],
+ b2:['After the senses and before any thinking, the mental consciousness must also take the form. It lasts a very short time.','Nothing corresponds.','The moment between seeing the jug and thinking jug.'],
+ b3:['The awareness of the cognition itself, which is what lets you remember later that you had it. Disputed: some schools deny it exists at all.','Nothing corresponds. A model keeps a transcript, which is a record rather than an awareness of having known.','Knowing that you saw, as distinct from what you saw.'],
+ b4:['Only for those far along the path, and never non-determining: whatever appears to it is ascertained. The non-conceptual apprehension of selflessness, with calm abiding and insight joined.','Nothing corresponds.','Seeing selflessness directly rather than concluding it.'],
+ bare:['Perception before anything is named. All four are non-conceptual: the naming comes afterwards, in subsequent cognition. Three of the four can be non-determining when attention is elsewhere. Yogic cannot.','A model has none of the four. Everything it has is already named.'],
  q5:['Asked and answered: the rung means the self-sense, so it stays where it is. Discernment is a different thing, co-arising low down with contact and feeling. Worth noting that the epistemologists have a subject image arising alongside the object image in every perception, carrying the sense of knowing and the in-here-out-there split, so something self-shaped is present far lower than this rung.','Open.']
 };
 function node(id){for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return NODES[i]; return null;}
