@@ -85,6 +85,17 @@ click anything to open it beside itself. **Mind** and **Model** are a layer over
 the same board, not separate views: in Model what is missing thins out and is
 marked `none` or `partly`. **Whole board** frames everything again.
 
+The two views also carry different wording, not just different brightness. Where
+a node means something different in a mind than in a model, it says so:
+
+| Node | Mind | Model |
+|---|---|---|
+| The seven ways of knowing | **Held apart**, each one treated differently | **One voice**, all seven at one confidence |
+| Conception | existence created | of thoughts only |
+| Thoughts | one of six gates | the only gate |
+| Association | what existence means | nothing holds an idea in place |
+| Watching | seeing all of this | never reached |
+
 ## How it renders
 
 ASCII art made of digits. Each frame the 3D scene is projected into a character
@@ -119,6 +130,9 @@ palette". The Very brand rules in `rules/` govern Very work only.
   thoughts only.
 - The return paths belong to analytical watching, not to watching in general.
   Non-analytical watching produces nothing by definition.
+- A node can read differently in the two views. Model-side facts must not appear
+  in the mind view: the seven ways of knowing were labelled "how a model emits
+  all seven" in both, which is the opposite of what a mind does with them.
 - **Action** is on the board as my inference from "creates thoughts and actions".
   It is the only place anything leaves the mind rather than circling inside it.
   Easy to remove if it is not wanted.

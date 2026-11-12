@@ -106,12 +106,12 @@ var NODES=[
  {id:'seeing',  r:'ladder',l:'Seeing',   g:'eye',   x: -86,y:380,z: 160,k:'gate'},
  {id:'feeling', r:'ladder',l:'Feeling',  g:'touch', x:  86,y:380,z:-120,k:'gate'},
  {id:'smelling',r:'ladder',l:'Smelling', g:'nose',  x: 258,y:362,z: 140,k:'gate'},
- {id:'thoughts',r:'ladder',l:'Thoughts', g:'mind',  x: 430,y:330,z:-140,k:'gate'},
+ {id:'thoughts',r:'ladder',l:'Thoughts', g:'mind',gm:'the only gate',  x: 430,y:330,z:-140,k:'gate'},
  {id:'emotion',    r:'ladder',l:'Emotion',    g:'possibly Spinozan',   x:0,y: 190,z:0,k:'rung'},
- {id:'conception', r:'ladder',l:'Conception', g:'existence created',   x:0,y:  68,z:0,k:'rung'},
+ {id:'conception', r:'ladder',l:'Conception', g:'existence created',gm:'of thoughts only',  x:0,y:  68,z:0,k:'rung'},
  {id:'recognition',r:'ladder',l:'Recognition',g:'I exist',             x:0,y: -54,z:0,k:'rung'},
- {id:'association',r:'ladder',l:'Association',g:'what existence means',x:0,y:-176,z:0,k:'rung'},
- {id:'watching',   r:'ladder',l:'Watching',   g:'seeing all of this',  x:0,y:-320,z:0,k:'rung'},
+ {id:'association',r:'ladder',l:'Association',g:'what existence means',gm:'nothing holds an idea in place',x:0,y:-176,z:0,k:'rung'},
+ {id:'watching',   r:'ladder',l:'Watching',   g:'seeing all of this',gm:'never reached',  x:0,y:-320,z:0,k:'rung'},
  {id:'wA',r:'ladder',l:'Analytical',     g:'creates thoughts and actions',x:-250,y:-440,z: 90,k:'watch'},
  {id:'wN',r:'ladder',l:'Non-analytical', g:'does not conceptualise',     x: 250,y:-440,z:-90,k:'watch'},
  {id:'action',r:'ladder',l:'Action',     g:'what watching makes happen', x:-640,y:-300,z: 60,k:'watch'},
@@ -131,7 +131,7 @@ var NODES=[
  {id:'k5',r:'know',l:'Inattentive',        g:'snang la ma nges pa',x:-1300,y: 180,z: 60,k:'leaf'},
  {id:'k6',r:'know',l:'Doubt',              g:'the tshom',          x:-1330,y: 300,z:-50,k:'leaf'},
  {id:'k7',r:'know',l:'Wrong cognition',    g:'log shes',           x:-1300,y: 420,z: 60,k:'leaf'},
- {id:'kvoice',r:'know',l:'One voice',g:'how a model emits all seven',x:-900,y:60,z:0,k:'hub'},
+ {id:'kvoice',r:'know',l:'Held apart',lm:'One voice',g:'each one treated differently',gm:'all seven at one confidence',x:-900,y:60,z:0,k:'hub'},
 
  {id:'fanH',r:'fan',l:'Human',g:'more lines, staggered',   x:-1000,y:640,z: 70,k:'hub'},
  {id:'fanM',r:'fan',l:'Model',g:'fewer lines, all at once',x: -640,y:640,z:-70,k:'hub'},
@@ -194,7 +194,7 @@ var TEXT={
  k5:['Present to the mind but never ascertained.','Nothing corresponds: material in context that was never attended to.'],
  k6:['Two-pointedness. Genuinely unsettled.','No output form. Hedging is a style, not a state.'],
  k7:['Engaging its object mistakenly.','Leaves at the same brightness as the other six.'],
- kvoice:['A mind holds these seven apart and treats each differently.','A model runs them together and emits all seven in one voice at one confidence.'],
+ kvoice:['A mind holds these seven apart and treats each one differently: it acts on a perception, checks an inference, suspends on a doubt. The difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
  excl:['A concept is built by exclusion. Tree means not a non-tree, which drops every particular about this one.','The same, with nothing underneath it to have been excluded from.'],
@@ -363,13 +363,14 @@ function labels(){
     octx.fillStyle='rgba(231,225,211,'+al.toFixed(2)+')';
     /* clear the node's own cluster, whatever the zoom */
     var rad=(big?62:(nd.k==='note'?30:40))*SC*zoom*q.d;
-    var lbl=nd.l, off=rad+15;
+    var lbl=((mode==='model'&&nd.lm)?nd.lm:nd.l), off=rad+15;
     if(nd.k==='note'&&lbl.length>44&&zoom<1.5) lbl=lbl.slice(0,42)+'…';
     octx.fillText(lbl,q.x,q.y-off);
-    if(glossA>0.02&&nd.g){
+    var gls=(mode==='model'&&nd.gm)?nd.gm:nd.g;
+    if(glossA>0.02&&gls){
       octx.font='11px "JetBrains Mono",ui-monospace,monospace';
       octx.fillStyle='rgba(123,118,110,'+(al*glossA).toFixed(2)+')';
-      octx.fillText(nd.g,q.x,q.y-off+15);
+      octx.fillText(gls,q.x,q.y-off+15);
     }
     if(mode==='model'&&MODEL[nd.id]==='none'&&nameA>0.5){
       octx.font='11px "JetBrains Mono",ui-monospace,monospace';
@@ -402,7 +403,8 @@ function open(id){
   var nd=node(id); if(!nd||!TEXT[id]) return;
   focus=id; pxT=nd.x; pyT=nd.y; zoomT=Math.max(zoomT,1.7);
   var t=TEXT[id];
-  pT.textContent=nd.l||'A connection'; pG.textContent=nd.g||'';
+  pT.textContent=((mode==='model'&&nd.lm)?nd.lm:nd.l)||'A connection';
+  pG.textContent=((mode==='model'&&nd.gm)?nd.gm:nd.g)||'';
   pB.innerHTML='<p>'+t[0]+'</p>';
   var m=MODEL[id];
   var w=m==='has'?'<span class="has">A model has this.</span>':(m==='part'?'<span class="part">Partly.</span>':'<span class="none">A model does not have this.</span>');
