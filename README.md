@@ -74,7 +74,7 @@ Everything sits on one board, laid out in regions:
 
 - **How existence gets built and watched** — the ladder, at the centre
 - **An idea and its connections** — hanging off conception, where an idea is made
-- **What a claim is made of** — the seven ways of knowing, collapsing into one voice
+- **Kinds of awareness** — the sevenfold division, each with its traditional example
 - **How much arrives, and how fast** — the two fans from the sheet
 - **Where a concept comes from** — built by exclusion
 - **Still open** — the questions from the margins
@@ -90,7 +90,7 @@ a node means something different in a mind than in a model, it says so:
 
 | Node | Mind | Model |
 |---|---|---|
-| The seven ways of knowing | **Held apart**, each one treated differently | **One voice**, all seven at one confidence |
+| Kinds of awareness | **Held apart**, each one treated differently | **One voice**, all seven at one confidence |
 | Conception | existence created | of thoughts only |
 | Thoughts | one of six gates | the only gate |
 | Association | what existence means | nothing holds an idea in place |
@@ -130,6 +130,15 @@ palette". The Very brand rules in `rules/` govern Very work only.
   thoughts only.
 - The return paths belong to analytical watching, not to watching in general.
   Non-analytical watching produces nothing by definition.
+- The sevenfold division is a taxonomy of **awareness**, not a decomposition of
+  claims. An earlier version titled it "What a claim is made of", which imports a
+  framing from the AI side onto a Buddhist structure. Direct perception is one
+  kind of awareness among seven, not an ingredient of a claim.
+- Each of the seven carries its **traditional example**: blue for direct
+  perception, smoke and fire for inference, the rope and the snake for wrong
+  cognition, the impermanence of sound for correct assumption and for doubt.
+  These are the stock examples this material is taught with, reproduced from the
+  tradition rather than quoted to a page.
 - A node can read differently in the two views. Model-side facts must not appear
   in the mind view: the seven ways of knowing were labelled "how a model emits
   all seven" in both, which is the opposite of what a mind does with them.

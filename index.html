@@ -49,6 +49,8 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 #panel p{margin:0 0 11px;color:var(--bone-2);font-size:15px;line-height:1.5}
 #panel .ai{border-top:1px solid var(--hair);padding-top:11px;margin:0;font-size:14px}
 #panel .ai b{font-weight:400;color:var(--bone)}
+#panel .eg{color:var(--bone-3);font-size:14px}
+#panel .eg b{font-weight:400;color:var(--bone-2)}
 #panel .has{color:var(--bone)} #panel .part{color:var(--bone-2)} #panel .none{color:var(--bone-3)}
 #panel .x{position:absolute;top:7px;right:9px;background:none;border:0;color:var(--bone-4);padding:4px 7px;font-size:16px}
 
@@ -92,7 +94,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var REGIONS=[
  {id:'ladder', t:'How existence gets built and watched', x:0,    y:-40},
  {id:'idea',   t:'An idea and its connections',          x:880,  y:60},
- {id:'know',   t:'What a claim is made of',              x:-1080,y:-60},
+ {id:'know',   t:'Kinds of awareness',                    x:-1080,y:-60},
  {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
  {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
@@ -128,7 +130,7 @@ var NODES=[
  {id:'k2',r:'know',l:'Inference',          g:'rjes dpag',          x:-1330,y:-180,z:-70,k:'leaf'},
  {id:'k3',r:'know',l:'Mere recollection',  g:'bcad shes',          x:-1300,y: -60,z: 50,k:'leaf'},
  {id:'k4',r:'know',l:'Correct assumption', g:'yid dpyod',          x:-1340,y:  60,z:-60,k:'leaf'},
- {id:'k5',r:'know',l:'Inattentive',        g:'snang la ma nges pa',x:-1300,y: 180,z: 60,k:'leaf'},
+ {id:'k5',r:'know',l:'Inattentive awareness',g:'snang la ma nges pa',x:-1300,y: 180,z: 60,k:'leaf'},
  {id:'k6',r:'know',l:'Doubt',              g:'the tshom',          x:-1330,y: 300,z:-50,k:'leaf'},
  {id:'k7',r:'know',l:'Wrong cognition',    g:'log shes',           x:-1300,y: 420,z: 60,k:'leaf'},
  {id:'kvoice',r:'know',l:'Held apart',lm:'One voice',g:'each one treated differently',gm:'all seven at one confidence',x:-900,y:60,z:0,k:'hub'},
@@ -187,13 +189,13 @@ var TEXT={
  rel4:['One connection this idea is made of.','Present, but not separable from the others.'],
  rel5:['One connection this idea is made of.','Present, but not separable from the others.'],
  cut:['The question. How do you break only this connection, and keep the concept and every other connection to it?','You cannot, yet. Features share the same substrate, so changing one moves its neighbours. Making a single relation addressable is the open problem, and association is what would make it possible.'],
- k1:['Bare contact with a particular, before a concept is laid over it.','None. Training is text, which is concept already.'],
- k2:['Sound reasoning from a reason.','Happens, but is never marked as inference, so it is never checked as one.'],
- k3:['Re-cognising what was already established elsewhere.','Most of the output, surfacing as though freshly known.'],
- k4:['Right without adequate grounds. A good guess.','Indistinguishable from knowledge once untagged. The dangerous one.'],
- k5:['Present to the mind but never ascertained.','Nothing corresponds: material in context that was never attended to.'],
- k6:['Two-pointedness. Genuinely unsettled.','No output form. Hedging is a style, not a state.'],
- k7:['Engaging its object mistakenly.','Leaves at the same brightness as the other six.'],
+ k1:['Bare contact with a particular, before any name is put on it.','None. Training is text, which is concept already.','An eye consciousness seeing blue. The thing itself, not the idea of it.'],
+ k2:['Sound reasoning from a reason. You know something you did not witness.','Happens, but is never marked as inference, so it is never checked as one.','Knowing there is fire on the mountain pass because there is smoke. The fire is never seen.'],
+ k3:['Re-cognising what was already settled. It knows, but it establishes nothing new.','Most of the output, surfacing as though freshly known.','The second moment of seeing blue. The first moment did the work; this one is a return trip.'],
+ k4:['Right without adequate grounds. True, and not knowledge.','Indistinguishable from knowledge once untagged. The dangerous one.','Holding that sound is impermanent because you were told so, having never worked it out.'],
+ k5:['Present to the mind and never ascertained. It appeared, and nothing was concluded from it.','Nothing corresponds: material sitting in context that was never attended to.','A sound occurring while your attention is held by something you are looking at.'],
+ k6:['Two-pointedness. The mind goes both ways and settles on neither.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
+ k7:['Engaging its object mistakenly. The mind is working; it has the wrong thing.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
  kvoice:['A mind holds these seven apart and treats each one differently: it acts on a perception, checks an inference, suspends on a doubt. The difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
@@ -405,7 +407,7 @@ function open(id){
   var t=TEXT[id];
   pT.textContent=((mode==='model'&&nd.lm)?nd.lm:nd.l)||'A connection';
   pG.textContent=((mode==='model'&&nd.gm)?nd.gm:nd.g)||'';
-  pB.innerHTML='<p>'+t[0]+'</p>';
+  pB.innerHTML='<p>'+t[0]+'</p>'+(t[2]?'<p class="eg"><b>For instance.</b> '+t[2]+'</p>':'');
   var m=MODEL[id];
   var w=m==='has'?'<span class="has">A model has this.</span>':(m==='part'?'<span class="part">Partly.</span>':'<span class="none">A model does not have this.</span>');
   pA.innerHTML='<b>In a model.</b> '+w+' '+t[1];
