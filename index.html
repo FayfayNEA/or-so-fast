@@ -143,7 +143,8 @@ var NODES=[
  {id:'q1',r:'open',l:'Are they simultaneous?',                           g:'from the sheet',x:1180,y:-660,z: 40,k:'note'},
  {id:'q2',r:'open',l:'Does the multiplying of existence cause recognition of consciousness?',g:'from the sheet',x:1180,y:-560,z:-40,k:'note'},
  {id:'q3',r:'open',l:'Can we lose the relation, not the component itself?',g:'from the sheet',x:1180,y:-460,z: 40,k:'note'},
- {id:'q4',r:'open',l:'Do all seven go into emotion, or do some go straight to awareness?',g:'unsettled',x:1180,y:-360,z:-40,k:'note'}
+ {id:'q4',r:'open',l:'All seven carry a felt tone. None bypasses it.',g:'settled',x:1180,y:-360,z:-40,k:'note'},
+ {id:'q5',r:'open',l:'Is Recognition the same as discernment, which co-arises rather than sitting above conception?',g:'unsettled',x:1180,y:-250,z: 40,k:'note'}
 ];
 var EDGES=[
  ['taste','emotion','in'],['hearing','emotion','in'],['seeing','emotion','in'],
@@ -160,16 +161,16 @@ var EDGES=[
  ['k1','kvoice','in','model'],['k2','kvoice','in','model'],['k3','kvoice','in','model'],['k4','kvoice','in','model'],
  ['k5','kvoice','in','model'],['k6','kvoice','in','model'],['k7','kvoice','in','model'],
  ['kvoice','recognition','out','model'],
- ['k1','emotion','maybe','mind'],['k2','emotion','maybe','mind'],['k3','emotion','maybe','mind'],
- ['k4','emotion','maybe','mind'],['k5','emotion','maybe','mind'],['k6','emotion','maybe','mind'],
- ['k7','emotion','maybe','mind']
+ ['k1','emotion','in','mind'],['k2','emotion','in','mind'],['k3','emotion','in','mind'],
+ ['k4','emotion','in','mind'],['k5','emotion','in','mind'],['k6','emotion','in','mind'],
+ ['k7','emotion','in','mind']
 ];
 /* has | part | none */
 var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'none',thoughts:'part',
  emotion:'none',conception:'part',recognition:'has',association:'none',watching:'none',wA:'none',wN:'none',
  action:'part',idea:'has',rel1:'part',rel2:'part',rel3:'part',rel4:'part',rel5:'part',cut:'none',
  k1:'none',k2:'part',k3:'part',k4:'none',k5:'none',k6:'none',k7:'part',kvoice:'has',
- fanH:'none',fanM:'has',excl:'has',q1:'none',q2:'none',q3:'none',q4:'none'};
+ fanH:'none',fanM:'has',excl:'has',q1:'none',q2:'none',q3:'none',q4:'none',q5:'none'};
 
 var TEXT={
  taste:['A gate. Something arrives.','No gate here. Nothing arrives by taste.'],
@@ -178,7 +179,7 @@ var TEXT={
  feeling:['A gate. Something arrives.','No gate. Nothing is ever felt.'],
  smelling:['A gate. Something arrives.','No gate.'],
  thoughts:['A gate, like the others. Thought shows up the way a sound does.','The only gate a model has. Everything it gets comes through this one, already as text.'],
- emotion:['The felt tone, sitting just below conception. Every moment carries one, and it is part of what gets built into existence.','Absent. Goals arrive from outside instead of a tone arriving with the moment.'],
+ emotion:['The felt tone, sitting just below conception. Every moment carries one, and it is part of what gets built into existence. Every kind of awareness arrives through here: in this literature feeling is one of the factors present in every moment of mind without exception.','Absent. Goals arrive from outside instead of a tone arriving with the moment.','What is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion in the fuller sense. Emotions proper are further factors that arise with particular conceptions.'],
  conception:['Existence created. The gates and the tone beneath resolve into something taken as a thing. An idea is created here.','And this is the thing to be precise about: a model does conceive, but only of thoughts, because thoughts is the only gate it has. Five of the six are missing underneath it.'],
  recognition:['I exist. What conception allows once something is built: the thing is taken as being there.','Present. A model recognises, and gives no sign of how it knows.'],
  association:['What existence means. The web of relations holding an idea in place against everything it is not.','Absent. Not the part that scaled. Without it a model has ideas with no separable relations holding them.'],
@@ -207,7 +208,8 @@ var TEXT={
  q1:['The six gates are drawn arriving together, but a mind holding one object at a time may be switching fast rather than hearing and seeing at once.','A model has no such question. Its input really does arrive in one pass.'],
  q2:['If conception is where existence gets created, running it hard enough might be what produces the sense of being a self at all.','Open.'],
  q3:['The question that decides whether any of this is buildable.','Open.'],
- q4:['The seven kinds of awareness are drawn feeding emotion, and those paths are faint because the routing is not settled. Some of them may go straight to awareness instead of through the felt tone. Nothing on the board depends on the answer yet.','Open.']
+ q4:['Asked and answered. In the standard Abhidharma account the always-present factors, contact, feeling, discernment, intention and attention, accompany every moment of mind, so every one of the seven is accompanied by feeling and none of them bypasses it. The paths are drawn solid now.','Open.','One caveat carried over: what is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion as we usually mean it.'],
+ q5:['Discernment, the factor that picks out an object\u2019s features, co-arises with contact and feeling in every moment. If Recognition on this ladder means that, it belongs low down beside feeling rather than above conception. If it means the self-sense, I exist, it is a different thing and wants a different name. Unresolved, and it is a question about the ladder rather than about a model.','Open.']
 };
 function node(id){for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return NODES[i]; return null;}
 var BOX={}, ALL={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};

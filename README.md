@@ -143,9 +143,11 @@ palette". The Very brand rules in `rules/` govern Very work only.
   feed a shared node: being held apart is the condition of them staying distinct,
   not a destination. The collapse into one voice is the model's doing, so that
   node and its edges exist only in Model.
-- **The seven feed emotion, drawn faintly, because the routing is unsettled.**
-  Some may go straight to awareness instead of through the felt tone. The
-  question is on the board in Still open rather than silently decided.
+- **The seven all feed the felt-tone rung, and none bypasses it.** Researched
+  rather than guessed: in the standard Abhidharma account the always-present
+  factors (contact, feeling, discernment, intention, attention) accompany every
+  moment of mind, so every kind of awareness is accompanied by feeling. The paths
+  are drawn solid.
 - A node can read differently in the two views. Model-side facts must not appear
   in the mind view: the seven ways of knowing were labelled "how a model emits
   all seven" in both, which is the opposite of what a mind does with them.
@@ -158,6 +160,27 @@ palette". The Very brand rules in `rules/` govern Very work only.
   frame or text burns in.
 - **Measuring frame rate from a hidden Browser pane gives 1 to 2 fps.** A hidden
   pane throttles rAF. Check `document.hidden` before believing a timing number.
+
+## Open against the structure
+
+Two findings from that research push back on the ladder itself. Both are on the
+board in Still open rather than applied, because the structure is Fay's.
+
+1. **Feeling is not emotion.** What accompanies every moment is a felt tone,
+   pleasant, unpleasant or neutral. Emotions proper are further mental factors
+   that arise with particular conceptions. The rung may want renaming, except
+   that "possibly Spinozan" on the sheet may be reaching for something closer to
+   emotion than to bare tone.
+2. **Recognition may be two things.** Discernment, the factor that picks out an
+   object's features, co-arises with contact and feeling in every moment, low
+   down. If Recognition means that, it does not sit above conception. If it means
+   the self-sense, "I exist", that is a different thing and wants a different
+   name.
+
+The research was done from secondary sources (Study Buddhism and the Pāli suttas
+among them). The book itself could not be read: only its chapter listing was
+reachable, which does place the sevenfold typology in Part 4 and the mental
+factors in Part 2, consistent with them being separate layers.
 
 ## Still to come
 
