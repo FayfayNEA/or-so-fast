@@ -95,7 +95,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var REGIONS=[
  {id:'ladder', t:'How existence gets built and watched', x:0,    y:-40},
  {id:'idea',   t:'An idea and its connections',          x:880,  y:60},
- {id:'know',   t:'Seven ways of perceiving, and a path through them',x:-1080,y:-60},
+ {id:'know',   t:'Seven ways of perceiving, one at a time',x:-1080,y:-60},
  {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
  {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
@@ -164,9 +164,9 @@ var EDGES=[
  ['kvoice','recognition','out','model'],
  ['k7','k6','up','mind'],['k6','k4','up','mind'],['k4','k2','up','mind'],
  ['k2','k3','up','mind'],['k3','k1','up','mind'],
- ['k1','emotion','in','mind'],['k2','emotion','in','mind'],['k3','emotion','in','mind'],
- ['k4','emotion','in','mind'],['k5','emotion','in','mind'],['k6','emotion','in','mind'],
- ['k7','emotion','in','mind']
+ ['k1','action','out','mind'],['k2','action','out','mind'],['k3','action','out','mind'],
+ ['k4','action','out','mind'],['k5','action','out','mind'],['k6','action','out','mind'],
+ ['k7','action','out','mind']
 ];
 /* has | part | none */
 var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'none',thoughts:'part',
@@ -189,7 +189,7 @@ var TEXT={
  watching:['Seeing all of this. A level above, looking at the whole thing while it runs, and reaching back down to conception, recognition and association. That reach is what lets you iterate: find an idea again, see it, and change it.','Absent, and unreachable. A model cannot hold its own attention, so nothing in it watches, and nothing iterates on its own ideas. A review pass afterwards is not this.'],
  wA:['Watching that creates thoughts and actions. It sees, and what it sees becomes something: a new thought, or a thing done. This is the branch that reaches back down to conception, recognition and association, which is how an idea gets found again and changed. Most people do this one.','The nearest thing a model has, and only when asked, after the answer is already out. It never starts on its own, so nothing it notices turns into a change.'],
  wN:['Watching that does not conceptualise. It sees without making anything of what it sees, so nothing comes out of it and nothing is added. What is trained in calm abiding. Monks do this one.','Nothing corresponds. A model is conceptualisation the whole way down, so a watching that does not conceptualise has nowhere in it to sit.'],
- action:['What analytical watching makes happen. The only place anything leaves the mind rather than circling inside it.','A model acts, but the action does not come from having watched. It comes from the instruction.'],
+ action:['What analytical watching makes happen, and what every cognition is ultimately for. In this tradition a cognition counts as valid only if it gets you to something you can actually act on, so all seven ways of perceiving point here. The only place anything leaves the mind rather than circling inside it.','A model acts, but the action does not come from having watched. It comes from the instruction.'],
  idea:['An idea is created in conception, and it is made of many interconnected things. This is the thing the whole board is asking about.','A model makes these too. The difference is what holds them together.'],
  rel1:['One connection this idea is made of.','Present, but not separable from the others.'],
  rel2:['One connection this idea is made of.','Present, but not separable from the others.'],
@@ -204,11 +204,11 @@ var TEXT={
  k5:['The odd one out, and deliberately set aside in the book’s own reading. Vivid, even dramatic, and with no visceral effect, because it does not come out of a careful inquiry into something that matters.','Nothing corresponds: material sitting in context that was never attended to.','A sound occurring while your attention is held by something you are looking at.'],
  k6:['Something read, or someone met, unsettles the belief, and the mind goes two ways without landing. In this arc doubt is not a failure. It is what starts the inquiry.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
  k7:['Where it starts. Taking a thing to be what it is not. In the worked example, the belief that my identity is fixed, unchanging and wholly my own.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
- kvoice:['This node only exists on the model side. The arc to the left is a sequence a mind moves through, out of a distorted belief and into a felt one. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
+ kvoice:['This node only exists on the model side. In a mind these are seven states that succeed one another, one at a time, and each is a whole cognitive event rather than a part of one. A model has no succession to be in: it does the lot in a single pass. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
  excl:['There is no fire-ness shared by every fire: each one is wholly unique. What makes them one concept is that each is excluded from everything that will not do what you want a fire to do. The sameness is not in the world. It is built, and it is built around a goal.','The same, with nothing underneath it to have been excluded from.','Being cold and reaching for a coat, a heater or a fire. The category holds together by the warmth, not by a shared essence.'],
- q1:['The six gates are drawn arriving together, but a mind holding one object at a time may be switching fast rather than hearing and seeing at once.','A model has no such question. Its input really does arrive in one pass.'],
+ q1:['Answered for the seven cognitions at least: they happen one at a time, in succession. A single cognition is one of the seven and cannot be two, and the arc runs over months while a perception runs into its naming in a fraction of a second. Whether the six gates are likewise sequential is the part still open.','A model has no such question. Its input really does arrive in one pass, and so does its answer.'],
  q2:['If conception is where existence gets created, running it hard enough might be what produces the sense of being a self at all.','Open.'],
  q3:['The question that decides whether any of this is buildable.','Open.'],
  q4:['Asked and answered. In the standard Abhidharma account the always-present factors, contact, feeling, discernment, intention and attention, accompany every moment of mind, so every one of the seven is accompanied by feeling and none of them bypasses it. The paths are drawn solid now.','Open.','One caveat carried over: what is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion as we usually mean it.'],
@@ -294,7 +294,7 @@ function makeField(){
 function edgeOn(e){
   if(e[3]&&e[3]!==mode) return false;
   if(e[2]==='up'&&e[0].charAt(0)==='k') return path;     /* the arc through the seven */
-  if(e[1]==='emotion'&&e[0].charAt(0)==='k') return !path; /* how each one reaches the ladder */
+  if(e[1]==='action'&&e[0].charAt(0)==='k') return !path;  /* what a cognition is for */
   return true;
 }
 function dim(id){
