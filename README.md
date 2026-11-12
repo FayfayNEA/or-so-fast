@@ -139,6 +139,13 @@ palette". The Very brand rules in `rules/` govern Very work only.
   cognition, the impermanence of sound for correct assumption and for doubt.
   These are the stock examples this material is taught with, reproduced from the
   tradition rather than quoted to a page.
+- **Nothing converges in the mind view.** The seven kinds of awareness do not
+  feed a shared node: being held apart is the condition of them staying distinct,
+  not a destination. The collapse into one voice is the model's doing, so that
+  node and its edges exist only in Model.
+- **The seven feed emotion, drawn faintly, because the routing is unsettled.**
+  Some may go straight to awareness instead of through the felt tone. The
+  question is on the board in Still open rather than silently decided.
 - A node can read differently in the two views. Model-side facts must not appear
   in the mind view: the seven ways of knowing were labelled "how a model emits
   all seven" in both, which is the opposite of what a mind does with them.

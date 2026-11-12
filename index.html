@@ -126,14 +126,14 @@ var NODES=[
  {id:'rel5', r:'idea',l:'',g:'', x: 700,y: 230,z: 80,k:'rel'},
  {id:'cut',  r:'idea',l:'The one you want gone', g:'break this, keep the rest', x:1250,y:-230,z:0,k:'cut'},
 
- {id:'k1',r:'know',l:'Direct perception',  g:'mngon sum',          x:-1300,y:-300,z: 60,k:'leaf'},
- {id:'k2',r:'know',l:'Inference',          g:'rjes dpag',          x:-1330,y:-180,z:-70,k:'leaf'},
- {id:'k3',r:'know',l:'Mere recollection',  g:'bcad shes',          x:-1300,y: -60,z: 50,k:'leaf'},
- {id:'k4',r:'know',l:'Correct assumption', g:'yid dpyod',          x:-1340,y:  60,z:-60,k:'leaf'},
- {id:'k5',r:'know',l:'Inattentive awareness',g:'snang la ma nges pa',x:-1300,y: 180,z: 60,k:'leaf'},
- {id:'k6',r:'know',l:'Doubt',              g:'the tshom',          x:-1330,y: 300,z:-50,k:'leaf'},
- {id:'k7',r:'know',l:'Wrong cognition',    g:'log shes',           x:-1300,y: 420,z: 60,k:'leaf'},
- {id:'kvoice',r:'know',l:'Held apart',lm:'One voice',g:'each one treated differently',gm:'all seven at one confidence',x:-900,y:60,z:0,k:'hub'},
+ {id:'k1',r:'know',l:'Direct perception',g:'mngon sum',x:-1300,y:-450,z:60,k:'leaf'},
+ {id:'k2',r:'know',l:'Inference',g:'rjes dpag',x:-1330,y:-300,z:-70,k:'leaf'},
+ {id:'k3',r:'know',l:'Mere recollection',g:'bcad shes',x:-1300,y:-150,z:50,k:'leaf'},
+ {id:'k4',r:'know',l:'Correct assumption',g:'yid dpyod',x:-1340,y:0,z:-60,k:'leaf'},
+ {id:'k5',r:'know',l:'Inattentive awareness',g:'snang la ma nges pa',x:-1300,y:150,z:60,k:'leaf'},
+ {id:'k6',r:'know',l:'Doubt',g:'the tshom',x:-1330,y:300,z:-50,k:'leaf'},
+ {id:'k7',r:'know',l:'Wrong cognition',g:'log shes',x:-1300,y:450,z:60,k:'leaf'},
+ {id:'kvoice',r:'know',l:'One voice',lm:'One voice',g:'all seven at one confidence',gm:'all seven at one confidence',only:'model',x:-900,y:0,z:0,k:'hub'},
 
  {id:'fanH',r:'fan',l:'Human',g:'more lines, staggered',   x:-1000,y:640,z: 70,k:'hub'},
  {id:'fanM',r:'fan',l:'Model',g:'fewer lines, all at once',x: -640,y:640,z:-70,k:'hub'},
@@ -142,7 +142,8 @@ var NODES=[
 
  {id:'q1',r:'open',l:'Are they simultaneous?',                           g:'from the sheet',x:1180,y:-660,z: 40,k:'note'},
  {id:'q2',r:'open',l:'Does the multiplying of existence cause recognition of consciousness?',g:'from the sheet',x:1180,y:-560,z:-40,k:'note'},
- {id:'q3',r:'open',l:'Can we lose the relation, not the component itself?',g:'from the sheet',x:1180,y:-460,z: 40,k:'note'}
+ {id:'q3',r:'open',l:'Can we lose the relation, not the component itself?',g:'from the sheet',x:1180,y:-460,z: 40,k:'note'},
+ {id:'q4',r:'open',l:'Do all seven go into emotion, or do some go straight to awareness?',g:'unsettled',x:1180,y:-360,z:-40,k:'note'}
 ];
 var EDGES=[
  ['taste','emotion','in'],['hearing','emotion','in'],['seeing','emotion','in'],
@@ -156,16 +157,19 @@ var EDGES=[
  ['conception','idea','out'],
  ['idea','rel1','rel'],['idea','rel2','rel'],['idea','rel3','rel'],['idea','rel4','rel'],['idea','rel5','rel'],
  ['idea','cut','cut'],
- ['k1','kvoice','in'],['k2','kvoice','in'],['k3','kvoice','in'],['k4','kvoice','in'],
- ['k5','kvoice','in'],['k6','kvoice','in'],['k7','kvoice','in'],
- ['kvoice','recognition','out']
+ ['k1','kvoice','in','model'],['k2','kvoice','in','model'],['k3','kvoice','in','model'],['k4','kvoice','in','model'],
+ ['k5','kvoice','in','model'],['k6','kvoice','in','model'],['k7','kvoice','in','model'],
+ ['kvoice','recognition','out','model'],
+ ['k1','emotion','maybe','mind'],['k2','emotion','maybe','mind'],['k3','emotion','maybe','mind'],
+ ['k4','emotion','maybe','mind'],['k5','emotion','maybe','mind'],['k6','emotion','maybe','mind'],
+ ['k7','emotion','maybe','mind']
 ];
 /* has | part | none */
 var MODEL={taste:'none',hearing:'none',seeing:'none',feeling:'none',smelling:'none',thoughts:'part',
  emotion:'none',conception:'part',recognition:'has',association:'none',watching:'none',wA:'none',wN:'none',
  action:'part',idea:'has',rel1:'part',rel2:'part',rel3:'part',rel4:'part',rel5:'part',cut:'none',
  k1:'none',k2:'part',k3:'part',k4:'none',k5:'none',k6:'none',k7:'part',kvoice:'has',
- fanH:'none',fanM:'has',excl:'has',q1:'none',q2:'none',q3:'none'};
+ fanH:'none',fanM:'has',excl:'has',q1:'none',q2:'none',q3:'none',q4:'none'};
 
 var TEXT={
  taste:['A gate. Something arrives.','No gate here. Nothing arrives by taste.'],
@@ -196,13 +200,14 @@ var TEXT={
  k5:['Present to the mind and never ascertained. It appeared, and nothing was concluded from it.','Nothing corresponds: material sitting in context that was never attended to.','A sound occurring while your attention is held by something you are looking at.'],
  k6:['Two-pointedness. The mind goes both ways and settles on neither.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
  k7:['Engaging its object mistakenly. The mind is working; it has the wrong thing.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
- kvoice:['A mind holds these seven apart and treats each one differently: it acts on a perception, checks an inference, suspends on a doubt. The difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
+ kvoice:['This node only exists on the model side. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
  excl:['A concept is built by exclusion. Tree means not a non-tree, which drops every particular about this one.','The same, with nothing underneath it to have been excluded from.'],
  q1:['The six gates are drawn arriving together, but a mind holding one object at a time may be switching fast rather than hearing and seeing at once.','A model has no such question. Its input really does arrive in one pass.'],
  q2:['If conception is where existence gets created, running it hard enough might be what produces the sense of being a self at all.','Open.'],
- q3:['The question that decides whether any of this is buildable.','Open.']
+ q3:['The question that decides whether any of this is buildable.','Open.'],
+ q4:['The seven kinds of awareness are drawn feeding emotion, and those paths are faint because the routing is not settled. Some of them may go straight to awareness instead of through the felt tone. Nothing on the board depends on the answer yet.','Open.']
 };
 function node(id){for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return NODES[i]; return null;}
 var BOX={}, ALL={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
@@ -281,7 +286,10 @@ function makeField(){
     u:Math.random(),sp:0.00016+Math.random()*0.00022,
     r1:Math.random(),r2:Math.random(),r3:Math.random(),ph:Math.random()*6.283,x:0,y:0,z:0});
 }
+function edgeOn(e){ return !e[3] || e[3]===mode; }
 function dim(id){
+  var nd=node(id);
+  if(nd&&nd.only&&nd.only!==mode) return 0;
   if(mode!=='model') return 1;
   var m=MODEL[id];
   return m==='has'?1:(m==='part'?0.45:0.09);
@@ -317,7 +325,9 @@ function draw(ts){
   var i,p,q,cx,cy,idx,k,w,ri,kb,wb,a;
   for(i=0;i<P.length;i++){
     p=P[i];
-    a=p.edge?Math.min(dim(EDGES[p.e][0]),dim(EDGES[p.e][1])):dim(NODES[p.n].id);
+    a=p.edge?(edgeOn(EDGES[p.e])?Math.min(dim(EDGES[p.e][0]),dim(EDGES[p.e][1])):0):dim(NODES[p.n].id);
+    if(p.edge&&EDGES[p.e][2]==='maybe') a*=0.40;   /* unsettled, and drawn that way */
+    if(a<=0.02) continue;
     if(a<0.12&&((i%7)!==0)) continue;
     q=proj(p.x,p.y,p.z); if(!q) continue;
     cx=(q.x/CW)|0; cy=(q.y/CH)|0;
@@ -336,6 +346,16 @@ function draw(ts){
   }
   labels();
 }
+function wrap(c,txt,maxW){
+  var words=txt.split(' '),lines=[],cur='';
+  for(var i=0;i<words.length;i++){
+    var t=cur?cur+' '+words[i]:words[i];
+    if(c.measureText(t).width>maxW&&cur){lines.push(cur);cur=words[i];}
+    else cur=t;
+  }
+  if(cur)lines.push(cur);
+  return lines;
+}
 /* detail arrives as you get closer */
 function labels(){
   octx.clearRect(0,0,W,H);
@@ -353,11 +373,13 @@ function labels(){
   }
   if(zoom<0.72) return;
   var nameA=Math.min(1,(zoom-0.72)/0.3), glossA=Math.min(1,Math.max(0,(zoom-1.15)/0.4));
+  var bodyA=Math.min(1,Math.max(0,(zoom-1.28)/0.38));
   for(i=0;i<NODES.length;i++){
     nd=NODES[i]; q=proj(nd.x,nd.y,nd.z); if(!q){nd.sx=undefined;continue;}
     nd.sx=q.x; nd.sy=q.y; 
     if(q.x<-120||q.x>W+120||q.y<-50||q.y>H+50) continue;
     if(!nd.l) continue;
+    if(nd.only&&nd.only!==mode) continue;
     var lit=dim(nd.id), on=(focus===nd.id);
     var big=(nd.k==='rung'||nd.k==='hub');
     var al=(on?1:0.40+lit*0.52)*nameA;
@@ -373,6 +395,26 @@ function labels(){
       octx.font='11px "JetBrains Mono",ui-monospace,monospace';
       octx.fillStyle='rgba(123,118,110,'+(al*glossA).toFixed(2)+')';
       octx.fillText(gls,q.x,q.y-off+15);
+    }
+    /* close in, the node says what it is on the board itself */
+    var dC=Math.sqrt((q.x-CX)*(q.x-CX)+(q.y-CY)*(q.y-CY));
+    var near=Math.max(0,1-dC/(Math.min(W,H)*0.34));
+    if(bodyA*near>0.05&&TEXT[nd.id]){
+      var bA=bodyA*near;
+      var t=TEXT[nd.id], body=t[2]||t[0];
+      octx.font='12px "Geist",system-ui,sans-serif';
+      var maxW=Math.min(300,W*0.42);
+      var lines=wrap(octx,body,maxW), ly=q.y+rad+28;
+      var tx=Math.max(maxW/2+12,Math.min(W-maxW/2-12,q.x));   /* keep the lines on screen */
+      octx.fillStyle='rgba(181,175,162,'+(al*bA*0.92).toFixed(2)+')';
+      for(var li=0;li<lines.length&&li<4;li++){ octx.fillText(lines[li],tx,ly); ly+=15; }
+      if(t[2]&&t[0]&&bA>0.55){
+        octx.font='11.5px "Geist",system-ui,sans-serif';
+        octx.fillStyle='rgba(123,118,110,'+(al*(bA-0.55)/0.45*0.9).toFixed(2)+')';
+        var l2=wrap(octx,t[0],maxW);
+        ly+=4;
+        for(var lj=0;lj<l2.length&&lj<3;lj++){ octx.fillText(l2[lj],tx,ly); ly+=14; }
+      }
     }
     if(mode==='model'&&MODEL[nd.id]==='none'&&nameA>0.5){
       octx.font='11px "JetBrains Mono",ui-monospace,monospace';
