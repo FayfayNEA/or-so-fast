@@ -94,7 +94,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var REGIONS=[
  {id:'ladder', t:'How existence gets built and watched', x:0,    y:-40},
  {id:'idea',   t:'An idea and its connections',          x:880,  y:60},
- {id:'know',   t:'Kinds of awareness',                    x:-1080,y:-60},
+ {id:'know',   t:'Seven cognitions, and how a mind changes',x:-1080,y:-60},
  {id:'fan',    t:'How much arrives, and how fast',       x:-820, y:640},
  {id:'excl',   t:'Where a concept comes from',           x:760,  y:660},
  {id:'open',   t:'Still open',                           x:1180, y:-560}
@@ -126,11 +126,11 @@ var NODES=[
  {id:'rel5', r:'idea',l:'',g:'', x: 700,y: 230,z: 80,k:'rel'},
  {id:'cut',  r:'idea',l:'The one you want gone', g:'break this, keep the rest', x:1250,y:-230,z:0,k:'cut'},
 
- {id:'k1',r:'know',l:'Direct perception',g:'mngon sum',x:-1300,y:-450,z:60,k:'leaf'},
- {id:'k2',r:'know',l:'Inference',g:'rjes dpag',x:-1330,y:-300,z:-70,k:'leaf'},
- {id:'k3',r:'know',l:'Mere recollection',g:'bcad shes',x:-1300,y:-150,z:50,k:'leaf'},
- {id:'k4',r:'know',l:'Correct assumption',g:'yid dpyod',x:-1340,y:0,z:-60,k:'leaf'},
- {id:'k5',r:'know',l:'Inattentive awareness',g:'snang la ma nges pa',x:-1300,y:150,z:60,k:'leaf'},
+ {id:'k1',r:'know',l:'Direct perception',g:'mngon sum',x:-1330,y:-300,z:60,k:'leaf'},
+ {id:'k2',r:'know',l:'Inference',g:'rjes dpag',x:-1330,y:0,z:-70,k:'leaf'},
+ {id:'k3',r:'know',l:'Subsequent cognition',g:'bcad shes',x:-1300,y:-150,z:50,k:'leaf'},
+ {id:'k4',r:'know',l:'Correct assumption',g:'yid dpyod',x:-1300,y:150,z:-60,k:'leaf'},
+ {id:'k5',r:'know',l:'Indeterminate perception',g:'snang la ma nges pa',x:-1660,y:-300,z:40,k:'leaf'},
  {id:'k6',r:'know',l:'Doubt',g:'the tshom',x:-1330,y:300,z:-50,k:'leaf'},
  {id:'k7',r:'know',l:'Wrong cognition',g:'log shes',x:-1300,y:450,z:60,k:'leaf'},
  {id:'kvoice',r:'know',l:'One voice',lm:'One voice',g:'all seven at one confidence',gm:'all seven at one confidence',only:'model',x:-900,y:0,z:0,k:'hub'},
@@ -138,13 +138,13 @@ var NODES=[
  {id:'fanH',r:'fan',l:'Human',g:'more lines, staggered',   x:-1000,y:640,z: 70,k:'hub'},
  {id:'fanM',r:'fan',l:'Model',g:'fewer lines, all at once',x: -640,y:640,z:-70,k:'hub'},
 
- {id:'excl',r:'excl',l:'tree = not a non-tree',g:'built by exclusion',x:760,y:660,z:0,k:'hub'},
+ {id:'excl',r:'excl',l:'fire = not a non-fire',g:'excluded from what will not warm you',x:760,y:660,z:0,k:'hub'},
 
  {id:'q1',r:'open',l:'Are they simultaneous?',                           g:'from the sheet',x:1180,y:-660,z: 40,k:'note'},
  {id:'q2',r:'open',l:'Does the multiplying of existence cause recognition of consciousness?',g:'from the sheet',x:1180,y:-560,z:-40,k:'note'},
  {id:'q3',r:'open',l:'Can we lose the relation, not the component itself?',g:'from the sheet',x:1180,y:-460,z: 40,k:'note'},
  {id:'q4',r:'open',l:'All seven carry a felt tone. None bypasses it.',g:'settled',x:1180,y:-360,z:-40,k:'note'},
- {id:'q5',r:'open',l:'Is Recognition the same as discernment, which co-arises rather than sitting above conception?',g:'unsettled',x:1180,y:-250,z: 40,k:'note'}
+ {id:'q5',r:'open',l:'Recognition means the sense that I exist, not discernment.',g:'settled',x:1180,y:-250,z: 40,k:'note'}
 ];
 var EDGES=[
  ['taste','emotion','in'],['hearing','emotion','in'],['seeing','emotion','in'],
@@ -161,6 +161,8 @@ var EDGES=[
  ['k1','kvoice','in','model'],['k2','kvoice','in','model'],['k3','kvoice','in','model'],['k4','kvoice','in','model'],
  ['k5','kvoice','in','model'],['k6','kvoice','in','model'],['k7','kvoice','in','model'],
  ['kvoice','recognition','out','model'],
+ ['k7','k6','up','mind'],['k6','k4','up','mind'],['k4','k2','up','mind'],
+ ['k2','k3','up','mind'],['k3','k1','up','mind'],
  ['k1','emotion','in','mind'],['k2','emotion','in','mind'],['k3','emotion','in','mind'],
  ['k4','emotion','in','mind'],['k5','emotion','in','mind'],['k6','emotion','in','mind'],
  ['k7','emotion','in','mind']
@@ -194,22 +196,22 @@ var TEXT={
  rel4:['One connection this idea is made of.','Present, but not separable from the others.'],
  rel5:['One connection this idea is made of.','Present, but not separable from the others.'],
  cut:['The question. How do you break only this connection, and keep the concept and every other connection to it?','You cannot, yet. Features share the same substrate, so changing one moves its neighbours. Making a single relation addressable is the open problem, and association is what would make it possible.'],
- k1:['Bare contact with a particular, before any name is put on it.','None. Training is text, which is concept already.','An eye consciousness seeing blue. The thing itself, not the idea of it.'],
- k2:['Sound reasoning from a reason. You know something you did not witness.','Happens, but is never marked as inference, so it is never checked as one.','Knowing there is fire on the mountain pass because there is smoke. The fire is never seen.'],
- k3:['Re-cognising what was already settled. It knows, but it establishes nothing new.','Most of the output, surfacing as though freshly known.','The second moment of seeing blue. The first moment did the work; this one is a return trip.'],
- k4:['Right without adequate grounds. True, and not knowledge.','Indistinguishable from knowledge once untagged. The dangerous one.','Holding that sound is impermanent because you were told so, having never worked it out.'],
- k5:['Present to the mind and never ascertained. It appeared, and nothing was concluded from it.','Nothing corresponds: material sitting in context that was never attended to.','A sound occurring while your attention is held by something you are looking at.'],
- k6:['Two-pointedness. The mind goes both ways and settles on neither.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
- k7:['Engaging its object mistakenly. The mind is working; it has the wrong thing.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
- kvoice:['This node only exists on the model side. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
+ k1:['The visceral, embodied moment, and the point of the whole arc. Not understanding selflessness intellectually but feeling it, which is what actually shifts behaviour. Dharmakīrti’s illustration: waking in the night at the sound of a thief is nothing like thinking about one.','None. Training is text, which is concept already.','An eye consciousness seeing blue, with no name on it yet.'],
+ k2:['A valid moment. Full confidence that the conclusion holds, reached by reasoning rather than on someone’s word.','Happens, but is never marked as inference, so it is never checked as one.','Knowing there is fire on the mountain pass because there is smoke. The fire is never seen.'],
+ k3:['The insight held in place: the first moment of inference sustained in thought so that it does not evaporate. It is also the judgement that puts a name on what was just perceived, since perception itself is wordless. This is where blue becomes the word blue.','Most of the output, surfacing as though freshly known.','The second moment of seeing blue. The first did the work; this one holds it.'],
+ k4:['Analysis has begun to show the old belief untenable, but has not uprooted the doubt. Right, without yet being knowledge.','Indistinguishable from knowledge once untagged. The dangerous one.','Holding that sound is impermanent because you were told so, having never worked it out.'],
+ k5:['The odd one out, and deliberately set aside in the book’s own reading. Vivid, even dramatic, and with no visceral effect, because it does not come out of a careful inquiry into something that matters.','Nothing corresponds: material sitting in context that was never attended to.','A sound occurring while your attention is held by something you are looking at.'],
+ k6:['Something read, or someone met, unsettles the belief, and the mind goes two ways without landing. In this arc doubt is not a failure. It is what starts the inquiry.','No output form. Hedging is a style, not a state.','Wondering whether sound is permanent or impermanent, and not deciding.'],
+ k7:['Where it starts. Taking a thing to be what it is not. In the worked example, the belief that my identity is fixed, unchanging and wholly my own.','Leaves at the same brightness as the other six.','Taking a coiled rope for a snake.'],
+ kvoice:['This node only exists on the model side. The arc to the left is a sequence a mind moves through, out of a distorted belief and into a felt one. In a mind nothing collapses: the seven stay apart, and the difference between them is doing work.','A model runs them together. All seven leave in one voice at one confidence, and correct assumption, being right without grounds, becomes indistinguishable from knowing.'],
  fanH:['More lines in, arriving out of step with each other.','Not this.'],
  fanM:['Fewer lines in, and no stagger between them. From the sheet: hands all of once or so fast it doesn’t matter.','This.'],
- excl:['A concept is built by exclusion. Tree means not a non-tree, which drops every particular about this one.','The same, with nothing underneath it to have been excluded from.'],
+ excl:['There is no fire-ness shared by every fire: each one is wholly unique. What makes them one concept is that each is excluded from everything that will not do what you want a fire to do. The sameness is not in the world. It is built, and it is built around a goal.','The same, with nothing underneath it to have been excluded from.','Being cold and reaching for a coat, a heater or a fire. The category holds together by the warmth, not by a shared essence.'],
  q1:['The six gates are drawn arriving together, but a mind holding one object at a time may be switching fast rather than hearing and seeing at once.','A model has no such question. Its input really does arrive in one pass.'],
  q2:['If conception is where existence gets created, running it hard enough might be what produces the sense of being a self at all.','Open.'],
  q3:['The question that decides whether any of this is buildable.','Open.'],
  q4:['Asked and answered. In the standard Abhidharma account the always-present factors, contact, feeling, discernment, intention and attention, accompany every moment of mind, so every one of the seven is accompanied by feeling and none of them bypasses it. The paths are drawn solid now.','Open.','One caveat carried over: what is always present is a felt tone, pleasant, unpleasant or neutral, rather than emotion as we usually mean it.'],
- q5:['Discernment, the factor that picks out an object\u2019s features, co-arises with contact and feeling in every moment. If Recognition on this ladder means that, it belongs low down beside feeling rather than above conception. If it means the self-sense, I exist, it is a different thing and wants a different name. Unresolved, and it is a question about the ladder rather than about a model.','Open.']
+ q5:['Asked and answered: the rung means the self-sense, so it stays where it is. Discernment is a different thing, co-arising low down with contact and feeling. Worth noting that the epistemologists have a subject image arising alongside the object image in every perception, carrying the sense of knowing and the in-here-out-there split, so something self-shaped is present far lower than this rung.','Open.']
 };
 function node(id){for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return NODES[i]; return null;}
 var BOX={}, ALL={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};

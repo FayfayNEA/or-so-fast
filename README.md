@@ -74,7 +74,7 @@ Everything sits on one board, laid out in regions:
 
 - **How existence gets built and watched** — the ladder, at the centre
 - **An idea and its connections** — hanging off conception, where an idea is made
-- **Kinds of awareness** — the sevenfold division, each with its traditional example
+- **Seven cognitions, and how a mind changes** — the sevenfold typology as a developmental arc out of delusion
 - **How much arrives, and how fast** — the two fans from the sheet
 - **Where a concept comes from** — built by exclusion
 - **Still open** — the questions from the margins
@@ -90,7 +90,7 @@ a node means something different in a mind than in a model, it says so:
 
 | Node | Mind | Model |
 |---|---|---|
-| Kinds of awareness | **Held apart**, each one treated differently | **One voice**, all seven at one confidence |
+| The seven cognitions | an arc a mind moves through | **One voice**, all seven at one confidence |
 | Conception | existence created | of thoughts only |
 | Thoughts | one of six gates | the only gate |
 | Association | what existence means | nothing holds an idea in place |
@@ -161,6 +161,40 @@ palette". The Very brand rules in `rules/` govern Very work only.
 - **Measuring frame rate from a hidden Browser pane gives 1 to 2 fps.** A hidden
   pane throttles rAF. Check `document.hidden` before believing a timing number.
 
+## The seven are an arc, not a list
+
+From John Dunne's introductory essay to Part 4 of the book, which presents the
+sevenfold typology following the Dalai Lama's own reading. It is not a flat
+taxonomy. It is a developmental sequence out of a distorted belief, worked
+through the example of selflessness:
+
+1. **Wrong cognition** — the belief that my identity is fixed, unchanging, mine
+2. **Doubt** — something read or someone met unsettles it, and the inquiry starts
+3. **Correct assumption** — analysis shows the old belief untenable, doubt not yet uprooted
+4. **Inference** — a valid moment, full confidence reached by reasoning
+5. **Subsequent cognition** — the insight sustained in thought so it does not evaporate
+6. **Direct perception** — the visceral, embodied moment, which is what actually changes behaviour
+7. **Indeterminate perception** — the odd one out: vivid, and with no effect, because it did not come out of a real inquiry
+
+The first four are conceptual and map onto studying, contemplating and meditating.
+The point of the whole arc is that an intellectual grasp of something does not
+change you, and a felt one does. Dharmakīrti's illustration: waking in the night
+at the sound of a thief is nothing like thinking about a thief.
+
+The typology traces to **Chapa Chökyi Sengé** (1109–69), a Tibetan rather than an
+Indian source, and it was sharply criticised by Sakya Paṇḍita. Not all Buddhist
+epistemologists used or accepted it.
+
+Two further corrections from the same essay:
+
+- **Exclusion is worked with fire, not tree, and it is goal-shaped.** There is no
+  fire-ness shared by every fire. What makes them one concept is being excluded
+  from everything that will not do what you want a fire to do. The sameness is
+  built, and built around a goal.
+- **Perception is wordless.** The identification of what was seen is not part of
+  the perception: it happens afterwards, as subsequent cognition. That is the
+  same node as number 5 above, doing a second job.
+
 ## Open against the structure
 
 Two findings from that research push back on the ladder itself. Both are on the
@@ -171,11 +205,12 @@ board in Still open rather than applied, because the structure is Fay's.
    that arise with particular conceptions. The rung may want renaming, except
    that "possibly Spinozan" on the sheet may be reaching for something closer to
    emotion than to bare tone.
-2. **Recognition may be two things.** Discernment, the factor that picks out an
-   object's features, co-arises with contact and feeling in every moment, low
-   down. If Recognition means that, it does not sit above conception. If it means
-   the self-sense, "I exist", that is a different thing and wants a different
-   name.
+2. ~~Recognition may be two things.~~ **Settled: it means the self-sense, so the
+   rung stays.** Discernment is a different thing that co-arises low down. Worth
+   noting though that the epistemologists have a *subject image* arising
+   alongside the object image in every perception, carrying the sense of knowing
+   and the in-here / out-there split, so something self-shaped is present far
+   lower than this rung.
 
 The research was done from secondary sources (Study Buddhism and the Pāli suttas
 among them). The book itself could not be read: only its chapter listing was
