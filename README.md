@@ -19,7 +19,7 @@ Read Fay's sheet bottom to top. It ascends.
                               |
                          Conception        existence created
                               |
-                          Emotion          possibly Spinozan
+                          Emotion          where action comes from
                               |
      Taste  Hearing  Seeing  Feeling  Smelling  Thoughts
 ```
@@ -74,7 +74,7 @@ Everything sits on one board, laid out in regions:
 
 - **How existence gets built and watched** — the ladder, at the centre
 - **An idea and its connections** — hanging off conception, where an idea is made
-- **Seven ways of perceiving the world** — classifications, not stages, with **Path** laying the usual order over them
+- **Seven ways of perceiving the world** — classifications, not stages
 - **How much arrives, and how fast** — the two fans from the sheet
 - **Where a concept comes from** — built by exclusion
 - **Still open** — the questions from the margins
@@ -171,10 +171,9 @@ palette". The Very brand rules in `rules/` govern Very work only.
 ## The seven are two things at once
 
 They are seven ways someone can perceive the world, available at any moment, and
-they are also a path a mind moves along over time. The board does not choose. By
-default each of the seven connects into the ladder, which is the first reading.
-Press **Path** and those links drop away and the arc stands up as a sequence,
-which is the second.
+they are also a path a mind moves along over time. The board draws only the
+first reading: each of the seven connects into the ladder. The path is written up
+below but no longer drawn; the Path toggle was taken out.
 
 Drawing both as the same kind of arrow at the same time was what made the region
 incoherent: a route over months and a fact about every moment are not the same
@@ -221,9 +220,7 @@ board in Still open rather than applied, because the structure is Fay's.
 
 1. **Feeling is not emotion.** What accompanies every moment is a felt tone,
    pleasant, unpleasant or neutral. Emotions proper are further mental factors
-   that arise with particular conceptions. The rung may want renaming, except
-   that "possibly Spinozan" on the sheet may be reaching for something closer to
-   emotion than to bare tone.
+   that arise with particular conceptions. The rung may want renaming.
 2. ~~Recognition may be two things.~~ **Settled: it means the self-sense, so the
    rung stays.** Discernment is a different thing that co-arises low down. Worth
    noting though that the epistemologists have a *subject image* arising
