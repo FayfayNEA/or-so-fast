@@ -118,12 +118,12 @@ var REGIONS=[
 /* y is screen-down: the ladder climbs as y decreases */
 var NODES=[
  /* the six ways something arrives, named as things you do */
- {id:'taste',   r:'ladder',l:'Tasting',  g:'', x:-430,y:330,z: 120,k:'gate'},
- {id:'hearing', r:'ladder',l:'Hearing',  g:'', x:-258,y:362,z:-150,k:'gate'},
- {id:'seeing',  r:'ladder',l:'Seeing',   g:'', x: -86,y:380,z: 160,k:'gate'},
- {id:'feeling', r:'ladder',l:'Feeling',  g:'', x:  86,y:380,z:-120,k:'gate'},
- {id:'smelling',r:'ladder',l:'Smelling', g:'', x: 258,y:362,z: 140,k:'gate'},
- {id:'thoughts',r:'ladder',l:'Thinking', g:'',gm:'the only gate',  x: 430,y:330,z:-140,k:'gate'},
+ {id:'taste',   r:'ladder',l:'Tasting',  g:'', x:-560,y:340,z: 120,k:'gate'},
+ {id:'hearing', r:'ladder',l:'Hearing',  g:'', x:-336,y:380,z:-150,k:'gate'},
+ {id:'seeing',  r:'ladder',l:'Seeing',   g:'', x:-112,y:400,z: 160,k:'gate'},
+ {id:'feeling', r:'ladder',l:'Feeling',  g:'', x: 112,y:400,z:-120,k:'gate'},
+ {id:'smelling',r:'ladder',l:'Smelling', g:'', x: 336,y:380,z: 140,k:'gate'},
+ {id:'thoughts',r:'ladder',l:'Thinking', g:'',gm:'the only gate',  x: 560,y:340,z:-140,k:'gate'},
  {id:'emotion',    r:'ladder',l:'Emotion',    g:'a sense and a thought, together', x:0,y: 190,z:0,k:'rung'},
  {id:'conception', r:'ladder',l:'Conception', g:'existence created',gm:'of thoughts only',  x:0,y:  68,z:0,k:'rung'},
  {id:'recognition',r:'ladder',l:'Recognition',g:'I exist',             x:0,y: -54,z:0,k:'rung'},
@@ -178,9 +178,9 @@ var EDGES=[
  ['wA','association','back'],['wA','recognition','back'],['wA','emotion','back'],
  ['wA','thoughts','loop'],
  /* an idea is made from what arrives, then goes up into conception */
- ['taste','idea','in'],['hearing','idea','in'],['seeing','idea','in'],
- ['feeling','idea','in'],['smelling','idea','in'],['thoughts','idea','in'],
- ['idea','conception','up'],
+ ['taste','idea','feed'],['hearing','idea','feed'],['seeing','idea','feed'],
+ ['feeling','idea','feed'],['smelling','idea','feed'],['thoughts','idea','feed'],
+ ['idea','conception','side'],
  /* a model's wrong cognition lands in what it conceives */
  ['k7','conception','perc','model']
 ];
@@ -191,7 +191,7 @@ EDGES.push(['dg_think','dg_conc','in'],['dg_emo','dg_conc','up'],['dg_conc','dg_
 /* each particular dog arrives through the senses it reached you by */
 var DOGS={dog1:DG, dog2:['dg_see','dg_hear','dg_smell','dg_think'], dog3:['dg_hear','dg_feel','dg_see','dg_think'],
           dog4:['dg_see','dg_hear','dg_think'], dog5:['dg_think']};
-for(var dk in DOGS) DOGS[dk].forEach(function(g){ EDGES.push([dk,g,'in']); });
+for(var dk in DOGS) DOGS[dk].forEach(function(g){ EDGES.push([dk,g,'feed']); });   /* particular dogs: fine lines, so they stay readable */
 /* the strings from each kind of perception to where it acts */
 (function(){
   var P={k7:GATES, k1:GATES, k5:['taste','hearing','seeing','feeling','smelling'],
@@ -280,9 +280,9 @@ function fit(){
 var N=0,P=[];
 function wantN(){ return W<620?4000:(W<1000?7000:11000); }
 function pickEdge(i){   /* heavier fibres carry more signals */
-  var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=Math.pow(TIER[EDGES[j][2]]||0.8,1.6);
+  var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=FINE[EDGES[j][2]]?0:Math.pow(TIER[EDGES[j][2]]||0.8,1.6);
   var t=((i*0.618034)%1)*tot;
-  for(j=0;j<EDGES.length;j++){ t-=Math.pow(TIER[EDGES[j][2]]||0.8,1.6); if(t<=0) return j; }
+  for(j=0;j<EDGES.length;j++){ t-=FINE[EDGES[j][2]]?0:Math.pow(TIER[EDGES[j][2]]||0.8,1.6); if(t<=0) return j; }
   return EDGES.length-1;
 }
 function settle(){ for(var i=0;i<P.length;i++){ var t=place(P[i],0); P[i].x=t[0]; P[i].y=t[1]; P[i].z=t[2]; } }
@@ -314,9 +314,11 @@ function dim(id){
   return m==='has'?1:0;   /* a model has it or it does not */
 }
 /* every connection is a fibre: an S-curve with two bends, never a ruled line */
-var WEIGHT={up:0.62, side:0.5, in:0.42, back:0.38, loop:0.38, perc:0.26, tie:0.3};
+var WEIGHT={up:0.62, side:0.5, in:0.42, back:0.38, loop:0.38, perc:0.26, tie:0.3, feed:0.26};
 /* how thick each kind of line is drawn, and how many drops it carries */
-var TIER={up:1.45, side:1.0, in:0.7, back:0.5, loop:0.5, perc:0.3, tie:0.45};   /* the spine leads, but stays fine */   /* the spine is heaviest */
+var TIER={up:1.45, side:1.0, in:0.7, back:0.5, loop:0.5, perc:0.3, tie:0.45, feed:0.3};
+/* the finest relations are drawn as crisp lines, not liquid, so they never melt into each other */
+var FINE={perc:1, feed:1};   /* the spine leads, but stays fine */   /* the spine is heaviest */
 var NOW=0;   /* the current frame's time, so curves can breathe */
 function ctrl(ei){
   var e=EDGES[ei],a=node(e[0]),b=node(e[1]);
@@ -403,6 +405,7 @@ function draw(ts){
   for(i=0;i<EDGES.length;i++){
     e=EDGES[i]; if(!edgeOn(e)) continue;
     a=Math.min(dim(e[0]),dim(e[1])); if(a<=0.02) continue;
+    if(FINE[e[2]]) continue;
     var el=HL?edgeLit(HL,e):1; if(el<=0) continue;
     A=node(e[0]); B=node(e[1]); cc=ctrl(i); tier=TIER[e[2]]||0.8;
     w=Math.max(0.95*sig, 2.3*tier*zs*el);   /* the spine reads clearly thicker than the hairlines */
@@ -418,7 +421,7 @@ function draw(ts){
   }
   for(i=0;i<P.length;i++){
     p=P[i];
-    if(p.edge){ e=EDGES[p.e]; if(!edgeOn(e)) continue; a=Math.min(dim(e[0]),dim(e[1])); tier=TIER[e[2]]||0.8;
+    if(p.edge){ e=EDGES[p.e]; if(!edgeOn(e)||FINE[e[2]]) continue; a=Math.min(dim(e[0]),dim(e[1])); tier=TIER[e[2]]||0.8;
       if(tier<0.6) a*=0.35+0.65*far;                       /* the finest lines wait until you come closer */
       if(HL){ var el2=edgeLit(HL,e); a*=el2>0?el2:0.03; } }
     else { a=dim(NODES[p.n].id); tier=0.9; if(HL&&HL.hop[NODES[p.n].id]===undefined) a*=0.04; }
@@ -455,6 +458,25 @@ var PLACED=[];
 function free(x,y,w,h){ var o={x:x,y:y,w:w+14,h:h}; for(var i=0;i<PLACED.length;i++) if(hits(o,PLACED[i])) return false; return true; }
 function claim(x,y,w,h){ PLACED.push({x:x,y:y,w:w+14,h:h}); }
 function white(a){ return 'rgba(28,32,38,'+Math.max(0,Math.min(1,a)).toFixed(2)+')'; }
+function fine(HL){
+  octx.save(); octx.shadowBlur=0; octx.lineCap='round';
+  for(var i=0;i<EDGES.length;i++){
+    var e=EDGES[i]; if(!FINE[e[2]]||!edgeOn(e)) continue;
+    var a=Math.min(dim(e[0]),dim(e[1])); if(a<=0.02) continue;
+    var el=HL?edgeLit(HL,e):1, on=el>=1;
+    var A=node(e[0]),B=node(e[1]),cc=ctrl(i),q,j,u;
+    octx.beginPath();
+    for(j=0;j<=24;j++){ u=j/24; q=proj(bez(A.x,cc[0],cc[3],B.x,u),bez(A.y,cc[1],cc[4],B.y,u),bez(A.z,cc[2],cc[5],B.z,u));
+      if(!q) continue; if(j===0) octx.moveTo(q.x,q.y); else octx.lineTo(q.x,q.y); }
+    octx.strokeStyle='rgba(70,82,96,'+(a*(HL?(el>0?(on?0.85:0.45):0.06):0.38)).toFixed(3)+')';
+    octx.lineWidth=HL&&on?1.4:0.8; octx.stroke();
+    /* a small bead of light travelling along it, so even the finest line is alive */
+    u=((NOW*0.00006)+i*0.137)%1;
+    q=proj(bez(A.x,cc[0],cc[3],B.x,u),bez(A.y,cc[1],cc[4],B.y,u),bez(A.z,cc[2],cc[5],B.z,u));
+    if(q){ octx.fillStyle='rgba(90,200,230,'+(a*(HL?(el>0?0.9:0.05):0.55)).toFixed(3)+')'; octx.beginPath(); octx.arc(q.x,q.y,1.8,0,6.2832); octx.fill(); }
+  }
+  octx.restore();
+}
 function labels(){
   octx.clearRect(0,0,W,H);
   octx.textBaseline='middle';
@@ -462,6 +484,9 @@ function labels(){
   octx.lineJoin='round'; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
   var i,q,nd,rg,HL=lit(); PLACED.length=0;
   var grow=Math.max(0.9,Math.min(1.35,0.85+0.3*zoom));
+  fine(HL);
+  octx.shadowColor='rgba(243,245,247,0.95)'; octx.shadowBlur=10;
+  octx.lineJoin='round'; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
   /* region titles: larger, centred over their part of the board */
   octx.textAlign='center';
   for(i=0;i<REGIONS.length;i++){
