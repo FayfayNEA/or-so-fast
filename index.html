@@ -434,6 +434,13 @@ function draw(ts){
       prev=q;
     }
   }
+  /* every node gets its own bead of mercury, so each line clearly ends somewhere */
+  for(i=0;i<NODES.length;i++){
+    var nd=NODES[i]; a=dim(nd.id); if(a<=0.02) continue;
+    q=proj(nd.x,nd.y,nd.z); if(!q) continue;
+    var big=(nd.k==='rung'||nd.k==='hub');
+    ctx.globalAlpha=a; ctx.beginPath(); ctx.arc(q.x,q.y,Math.max(3.6,(big?6:5)*zs*q.d),0,6.2832); ctx.fill();
+  }
   /* drops flow along each thread on the same layer; cell bodies and spurs sit on the ladder layer */
   for(i=0;i<P.length;i++){
     p=P[i];
