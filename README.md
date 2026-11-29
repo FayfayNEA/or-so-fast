@@ -78,13 +78,13 @@ removed without destroying the idea of a dog.
 
 **Model** shows only what a model has. Everything it lacks disappears.
 
-- Present: thinking, an idea, conception, recognition, association (perhaps),
-  wrong cognition, inference, subsequent cognition.
+- Present: thinking, an idea, conception, recognition, association, wrong
+  cognition, inference, subsequent cognition.
+- A model can see and hear, but only as subsequent cognition, never as direct
+  perception, so seeing and hearing connect only to subsequent cognition.
 - A model's wrong cognition lands in its thinking and what it conceives.
-- Absent: the five bodily senses, emotion, watching and both watchings.
-  Without the other senses underneath, a model never reaches watching, so
-  nothing in it iterates on its own ideas.
-- In the dog, only the described dog survives: a model knows dogs from words.
+- Absent: tasting, feeling, smelling, emotion, watching and both watchings.
+- In the dog: a described dog, a film dog and a dog barking remain.
 
 ## Using it
 
