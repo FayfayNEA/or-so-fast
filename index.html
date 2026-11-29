@@ -103,7 +103,7 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 (function(){
 var cv=document.getElementById('scene'); if(!cv) return;
 var ctx=cv.getContext('2d');
-var LCV=[cv], CT=[ctx], LB=[], MELT=[], LAY=[];   /* liquid layers, built once the connections are known */
+var LCV=[cv], CT=[ctx], LB=[], MELT=[], LAY=[], NL={};   /* NL: the layers each node's lines sit on */   /* liquid layers, built once the connections are known */
 var ov=document.getElementById('over'), octx=ov.getContext('2d');
 var hudEl=document.getElementById('hud'), panel=document.getElementById('panel');
 var pT=document.getElementById('pT'),pG=document.getElementById('pG'),pB=document.getElementById('pB');
@@ -386,26 +386,25 @@ function step(dt,ts){
 }
 function rgba(c,a){ return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')'; }
 /* the node in play (hovered, or opened) and its neighbours */
-var LITC=null, LIT=null;
+var selN=null, selE=null, LITK=null, LIT=null;
 function lit(){
-  var c=hover||focus; if(!c) return null;
-  if(c===LITC&&LIT) return LIT;
-  /* the node in play and the nodes it touches directly */
-  var hop={}; hop[c]=0; var front=[c];
-  for(var d=1;d<=1;d++){
-    var next=[];
-    for(var i=0;i<EDGES.length;i++){ var e=EDGES[i]; if(!edgeOn(e)||Math.min(dim(e[0]),dim(e[1]))<=0.02) continue;
-      if(front.indexOf(e[0])>=0&&hop[e[1]]===undefined){hop[e[1]]=d;next.push(e[1]);}
-      if(front.indexOf(e[1])>=0&&hop[e[0]]===undefined){hop[e[0]]=d;next.push(e[0]);} }
-    front=next;
+  var key=selN!==null?'n'+selN:(selE!==null?'e'+selE:null); if(!key) return null;
+  if(key===LITK&&LIT) return LIT;
+  var hop={}, E=new Set(), i, e;
+  if(selN!==null){
+    hop[selN]=0;
+    for(i=0;i<EDGES.length;i++){ e=EDGES[i]; if(!edgeOn(e)||Math.min(dim(e[0]),dim(e[1]))<=0.02) continue;
+      if(e[0]===selN||e[1]===selN){ E.add(e); hop[e[0]]=hop[e[0]]||1; hop[e[1]]=hop[e[1]]||1; hop[selN]=0; } }
+  } else {
+    var s0=EDGES[selE]; E.add(s0); hop[s0[0]]=0; hop[s0[1]]=0;
+    /* and everything else that meets either end of it */
+    for(i=0;i<EDGES.length;i++){ e=EDGES[i]; if(i===selE||!edgeOn(e)||Math.min(dim(e[0]),dim(e[1]))<=0.02) continue;
+      if(e[0]===s0[0]||e[0]===s0[1]||e[1]===s0[0]||e[1]===s0[1]){ E.add(e); if(hop[e[0]]===undefined) hop[e[0]]=1; if(hop[e[1]]===undefined) hop[e[1]]=1; } }
   }
-  LITC=c; LIT={c:c,set:hop,hop:hop};
+  LITK=key; LIT={c:selN,set:hop,hop:hop,E:E,sel:selE!==null?EDGES[selE]:null};
   return LIT;
 }
-/* how strongly an edge shows while something is lit: by how far its nearer end is */
-function edgeLit(HL,e){
-  return (e[0]===HL.c||e[1]===HL.c)?1:0;   /* only lines that touch the hovered node */
-}
+function edgeLit(HL,e){ return HL.E.has(e)?1:0; }
 /* ---------- layers ----------
    Liquid melts with whatever is near it on the same canvas. So every line goes on a layer
    where nothing it crosses lives, unless the two share a node. Lines that meet only meet
@@ -439,6 +438,7 @@ function buildLayers(){
     for(var k=0;;k++){ members[k]=members[k]||[];
       if(members[k].every(function(j){ return !clash(i,j,S); })){ members[k].push(i); LAY[i]=k; break; } }
   });
+  for(c=0;c<EDGES.length;c++){ var ee=EDGES[c]; [ee[0],ee[1]].forEach(function(id){ (NL[id]=NL[id]||{})[LAY[c]||0]=1; }); }
   var f=document.getElementById('liquid');
   for(c=0;c<members.length;c++){
     MELT[c]=members[c].some(function(i){ return EDGES[i][2]==='up'; })?1.3:0.45;
@@ -491,7 +491,9 @@ function draw(ts){
     var nd=NODES[i]; a=dim(nd.id); if(a<=0.02) continue;
     q=proj(nd.x,nd.y,nd.z); if(!q) continue;
     var hubR=(0.6*(wmax[nd.id]||1)+2.2*Math.sqrt(deg[nd.id]||1))*zs*q.d;
-    ctx.globalAlpha=a; ctx.beginPath(); ctx.arc(q.x,q.y,Math.max(3.4,hubR),0,6.2832); ctx.fill();
+    if(HL&&HL.hop[nd.id]===undefined) a*=0.12;
+    var ls=NL[nd.id]||{0:1};
+    for(var lk in ls){ var cl=CT[+lk]; if(!cl) continue; cl.globalAlpha=a; cl.beginPath(); cl.arc(q.x,q.y,Math.max(3.4,hubR),0,6.2832); cl.fill(); }
   }
   /* drops flow along each thread on the same layer; cell bodies and spurs sit on the ladder layer */
   for(i=0;i<P.length;i++){
@@ -563,7 +565,7 @@ function labels(){
     if(!nd.l) continue;
     if(nd.only&&nd.only!==mode) continue;
     if(mode==='model'&&MODEL[nd.id]==='none'&&focus!==nd.id) continue;   /* Model shows only what a model has */
-    var big=(nd.k==='rung'||nd.k==='hub'), on=(focus===nd.id||hover===nd.id);
+    var big=(nd.k==='rung'||nd.k==='hub'), on=(selN===nd.id);
     var hh=HL?HL.hop[nd.id]:0, near=HL?(hh===undefined?0.18:(hh<=1?1:(hh===2?0.75:0.55))):1;
     var appear=Math.min(1,(zoom-0.6)/0.2);
     var fs=(big?16:14.5)*grow*Math.sqrt(q.d)*(on?1.12:1);
@@ -593,7 +595,7 @@ function labels(){
 }
 
 function hud(){ /* how to get around, and nothing else */
-  hudEl.innerHTML='<b>Drag</b> to move<br><b>Scroll</b> to zoom in and read';
+  hudEl.innerHTML='<b>Drag</b> to move<br><b>Scroll</b> to zoom in and read<br><b>Click</b> a dot or a line to see what it connects';
 }
 
 /* ---------- opening something ---------- */
@@ -606,7 +608,7 @@ function open(id){
   if(GATES.indexOf(id)>=0) pG.innerHTML=CARD[id]+'<span class="ev">with contact, tone, discernment, intention, attention</span>';
   pB.innerHTML=nd.k==='dog'?'<button class="take" id="pTake">'+(REMOVED[id]?'put it back':'take it out')+'</button>':'';
   if(nd.k==='dog') document.getElementById('pTake').addEventListener('click',function(e){
-    e.stopPropagation(); REMOVED[id]=!REMOVED[id]; LITC=null; open(id); });
+    e.stopPropagation(); REMOVED[id]=!REMOVED[id]; LITK=null; open(id); });
   panel.classList.add('on'); placePanel(); hud();
 }
 function placePanel(){
@@ -629,6 +631,17 @@ function whole(){
 bAll.addEventListener('click',function(e){e.stopPropagation();whole();});
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){out();}});
 
+function hitEdge(mx,my){
+  var best=null,bd=9*9;
+  for(var i=0;i<EDGES.length;i++){ var e=EDGES[i]; if(!edgeOn(e)||Math.min(dim(e[0]),dim(e[1]))<=0.02) continue;
+    var A=node(e[0]),B=node(e[1]),cc=ctrl(i),prev=null;
+    for(var j=0;j<=24;j++){ var u=j/24, q=proj(bez(A.x,cc[0],cc[3],B.x,u),bez(A.y,cc[1],cc[4],B.y,u),bez(A.z,cc[2],cc[5],B.z,u));
+      if(!q){prev=null;continue;}
+      if(prev){ var vx=q.x-prev.x,vy=q.y-prev.y,L=vx*vx+vy*vy||1,t=Math.max(0,Math.min(1,((mx-prev.x)*vx+(my-prev.y)*vy)/L));
+        var dx=prev.x+vx*t-mx,dy=prev.y+vy*t-my,d=dx*dx+dy*dy; if(d<bd){bd=d;best=i;} }
+      prev=q; } }
+  return best;
+}
 function hit(mx,my){
   /* on a name, that node; otherwise the nearest node within reach */
   var i,nd,best=null,bd=1e9;
@@ -645,7 +658,12 @@ function hit(mx,my){
 }
 cv.addEventListener('click',function(e){
   if(moved>6) return;
-  /* no cards: the caption shows on hover instead */
+  var r=cv.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top;
+  var n=hit(mx,my), k=n?null:hitEdge(mx,my);
+  if(n){ selE=null; selN=(selN===n)?null:n; }
+  else if(k!==null){ selN=null; selE=(selE===k)?null:k; }
+  else { selN=null; selE=null; }
+  LITK=null;
 });
 cv.addEventListener('pointerdown',function(e){
   drag=true; moved=0; lx=e.clientX; ly=e.clientY;
@@ -658,7 +676,7 @@ cv.addEventListener('pointermove',function(e){
   pxT-=dx/(SC*zoom); pyT-=dy/(SC*zoom); px=pxT; py=pyT;
   lx=e.clientX; ly=e.clientY;
 });
-cv.addEventListener('pointerleave',function(){hover=null;LITC=null;});
+cv.addEventListener('pointerleave',function(){hover=null;});
 function dend(){drag=false;cv.classList.remove('grabbing');}
 cv.addEventListener('pointerup',dend); cv.addEventListener('pointercancel',dend);
 cv.addEventListener('wheel',function(e){
@@ -672,7 +690,7 @@ cv.addEventListener('wheel',function(e){
 },{passive:false});
 
 function setMode(m){
-  mode=m; LITC=null;
+  mode=m; LITK=null;
   bMind.setAttribute('aria-pressed',String(m==='mind'));
   bModel.setAttribute('aria-pressed',String(m==='model'));
   if(focus) open(focus); else hud();
