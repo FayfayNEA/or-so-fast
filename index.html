@@ -527,7 +527,22 @@ function wrap(c,txt,maxW){
 var TXT='"JetBrains Mono",ui-monospace,Menlo,monospace';   /* the one text face, same as the digits */
 function say(t,x,y){
   t=String(t).toLowerCase();   /* no capitals anywhere on the board */
-  octx.strokeText(t,x,y); octx.fillText(t,x,y);   /* a soft halo of the ground, no box */
+  var f=String(octx.fillStyle), m=/rgba?\([^)]*?,\s*([\d.]+)\)/.exec(f), al=m?+m[1]:1;
+  var fm=/([\d.]+)px/.exec(octx.font), fs=fm?+fm[1]:13, dep=Math.max(2,Math.round(fs*0.16));
+  octx.strokeText(t,x+dep*0.5,y+dep*0.8);   /* the halo sits under the whole block */
+  octx.save(); octx.shadowBlur=0;
+  /* the letters are cast metal: an extruded side going back and down... */
+  for(var k=dep;k>=1;k--){ octx.fillStyle='rgba(28,32,38,'+(al*(0.16+0.22*(1-k/dep))).toFixed(3)+')'; octx.fillText(t,x+k*0.5,y+k*0.8); }
+  /* ...a soft contact shadow... */
+  octx.shadowColor='rgba(27,34,48,'+(0.28*al).toFixed(3)+')'; octx.shadowBlur=fs*0.35; octx.shadowOffsetY=fs*0.18;
+  /* ...and a face lit from above: pale at the top edge, graphite below, with a cyan catch */
+  var g=octx.createLinearGradient(0,y-fs*0.55,0,y+fs*0.45);
+  g.addColorStop(0,'rgba(132,142,156,'+al.toFixed(3)+')');
+  g.addColorStop(0.42,'rgba(40,46,56,'+al.toFixed(3)+')');
+  g.addColorStop(0.8,'rgba(24,28,34,'+al.toFixed(3)+')');
+  g.addColorStop(1,'rgba(70,140,160,'+al.toFixed(3)+')');
+  octx.fillStyle=g; octx.fillText(t,x,y);
+  octx.restore();
 }
 function hits(a,b){ return Math.abs(a.x-b.x)*2<a.w+b.w && Math.abs(a.y-b.y)*2<a.h+b.h; }
 var PLACED=[];
