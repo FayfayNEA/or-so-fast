@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Or So Fast It Doesn't Matter</title>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap">
 <style>
 /* One board. Drag to move over it, scroll to zoom, and detail appears as you get closer.
    The ladder ascends: six gates into emotion, emotion into conception, conception allows
@@ -15,7 +15,7 @@
   --ink:#f3f5f7; --bone:#1c2026; --bone-2:#48515b; --bone-3:#7b858f; --bone-4:#a9b1b9;
   --hair:#d5dbe1; --glass:rgba(246,247,249,0.94);
   /* one face for everything, words and digits alike: monospaced, a little machine-like */
-  --body:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  --body:"Instrument Serif",Georgia,"Times New Roman",serif;
   --display:var(--body); --mono:var(--body);
   color-scheme:light;
 }
@@ -27,7 +27,6 @@ body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--body);fo
 .liq{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
 #scene.grabbing{cursor:grabbing}
 #over{z-index:1;pointer-events:none}
-#words{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:2;pointer-events:none;filter:url(#bubble)}
 
 #hud{position:fixed;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));left:max(18px,env(safe-area-inset-left,0px));
   font-family:var(--body);font-size:13px;line-height:1.75;color:var(--bone-2);
@@ -82,19 +81,7 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 </filter></defs></svg>
 <canvas id="scene" aria-label="A board of the mind, drawn as liquid metal threads. Full text below for screen readers."></canvas>
 <canvas id="over" aria-hidden="true"></canvas>
-<canvas id="words" aria-hidden="true"></canvas>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<!-- the letters are swollen into little beads of the same mercury: rounded edges,
-     a white glint along their tops and a cyan catch on the far side -->
-<filter id="bubble" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-  <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="h"/>
-  <feDiffuseLighting in="h" surfaceScale="3" diffuseConstant="1" lighting-color="#1f242b" result="d"><feDistantLight azimuth="235" elevation="45"/></feDiffuseLighting>
-  <feSpecularLighting in="h" surfaceScale="3" specularConstant="0.95" specularExponent="34" lighting-color="#ffffff" result="s"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
-  <feSpecularLighting in="h" surfaceScale="3" specularConstant="0.5" specularExponent="18" lighting-color="#6fe6ff" result="s2"><feDistantLight azimuth="30" elevation="30"/></feSpecularLighting>
-  <feComposite in="d" in2="s" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m"/>
-  <feComposite in="m" in2="s2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m2"/>
-  <feComposite in="m2" in2="SourceGraphic" operator="in"/>
-</filter></defs></svg>
+
 <div id="hud"></div>
 <div id="bar">
   <button id="bMind" aria-pressed="true">Mind</button>
@@ -119,7 +106,6 @@ var cv=document.getElementById('scene'); if(!cv) return;
 var ctx=cv.getContext('2d');
 var LCV=[cv], CT=[ctx], LB=[], MELT=[], LAY=[], NL={};   /* NL: the layers each node's lines sit on */   /* liquid layers, built once the connections are known */
 var ov=document.getElementById('over'), octx=ov.getContext('2d');
-var wv=document.getElementById('words'), wctx=wv.getContext('2d');   /* the letters themselves, lit as mercury */
 var hudEl=document.getElementById('hud'), panel=document.getElementById('panel');
 var pT=document.getElementById('pT'),pG=document.getElementById('pG'),pB=document.getElementById('pB');
 var bMind=document.getElementById('bMind'),bModel=document.getElementById('bModel'),bAll=document.getElementById('bAll');
@@ -310,7 +296,6 @@ function fit(){
   W=Math.max(1,r.width); H=Math.max(1,r.height);
   LCV.forEach(function(v,k){ v.width=Math.round(W*SDPR); v.height=Math.round(H*SDPR); CT[k].setTransform(SDPR,0,0,SDPR,0,0); });
   ov.width=Math.round(W*dp); ov.height=Math.round(H*dp); octx.setTransform(dp,0,0,dp,0,0);
-  wv.width=Math.round(W*dp); wv.height=Math.round(H*dp); wctx.setTransform(dp,0,0,dp,0,0);
   CX=W/2; CY=H/2; SC=Math.max(0.30,Math.min(W/1500,H/1150));
 }
 
@@ -367,7 +352,7 @@ function nw(id){ return Math.pow(NW[id]||2,1.25); }   /* a curve, not a line: th
 var TIER={up:1.6, side:1.05, in:0.75, back:0.6, loop:0.6, perc:0.5, tie:0.45, feed:0.42};
 /* the finest relations are drawn as crisp lines, not liquid, so they never melt into each other */
    /* the spine leads, but stays fine */   /* the spine is heaviest */
-var NOW=0;   /* the current frame's time, so curves can breathe */
+var NOW=0, LOFF={x:0,y:0}, LV={x:0,y:0};   /* how far the word layer has drifted, and its push */   /* the current frame's time, so curves can breathe */
 function ctrl(ei){
   var e=EDGES[ei],a=node(e[0]),b=node(e[1]);
   var dx=b.x-a.x,dy=b.y-a.y,len=Math.sqrt(dx*dx+dy*dy)||1, nx=-dy/len, ny=dx/len;
@@ -550,26 +535,26 @@ function wrap(c,txt,maxW){
   return lines;
 }
 /* every word on the board is white, with a dark halo so it reads over the digits */
-var TXT='"JetBrains Mono",ui-monospace,Menlo,monospace';   /* the one text face, same as the digits */
+var TXT='"Instrument Serif",Georgia,"Times New Roman",serif';   /* the one text face */
 function say(t,x,y){
   t=String(t).toLowerCase();   /* no capitals anywhere on the board */
-  octx.strokeText(t,x,y);      /* a soft halo of the ground underneath, so words read over the lines */
-  /* the letters go on their own layer, a little heavier, where they swell into mercury */
-  wctx.font=octx.font.replace(/^(\d+) /,function(m,w){ return Math.min(700,+w+200)+' '; });
-  wctx.textAlign=octx.textAlign; wctx.textBaseline=octx.textBaseline;
-  wctx.fillStyle=octx.fillStyle; wctx.fillText(t,x,y);
+  /* one face, one weight, a touch larger: Instrument Serif reads small beside a mono */
+  octx.font=octx.font.replace(/^(\d+) ([\d.]+)px/,function(m,w,z){ return '400 '+(+z*1.18).toFixed(1)+'px'; });
+  octx.strokeText(t,x,y); octx.fillText(t,x,y);   /* plain ink, with a soft halo of the ground under it */
 }
 function hits(a,b){ return Math.abs(a.x-b.x)*2<a.w+b.w && Math.abs(a.y-b.y)*2<a.h+b.h; }
 var PLACED=[];
 function free(x,y,w,h){ var o={x:x,y:y,w:w+14,h:h}; for(var i=0;i<PLACED.length;i++) if(hits(o,PLACED[i])) return false; return true; }
 function claim(x,y,w,h){ PLACED.push({x:x,y:y,w:w+14,h:h}); }
-function white(a){ return 'rgba(28,32,38,'+Math.max(0,Math.min(1,a)).toFixed(2)+')'; }
+function white(a){ return 'rgba(14,14,16,'+Math.max(0,Math.min(1,a)).toFixed(2)+')'; }
 function labels(){
-  octx.clearRect(0,0,W,H); wctx.clearRect(0,0,W,H);
+  octx.clearRect(0,0,W,H);
   octx.textBaseline='middle';
   octx.shadowColor='rgba(243,245,247,0.95)'; octx.shadowBlur=10;
   octx.lineJoin='round'; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
   var i,q,nd,rg,HL=lit(); PLACED.length=0;
+  var drift=Math.sqrt(LOFF.x*LOFF.x+LOFF.y*LOFF.y);
+  octx.save(); octx.translate(LOFF.x,LOFF.y);   /* the word layer, offset by its drift */
   var grow=Math.max(0.9,Math.min(1.35,0.85+0.3*zoom));
   octx.shadowColor='rgba(243,245,247,0.95)'; octx.shadowBlur=10;
   octx.lineJoin='round'; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
@@ -623,7 +608,13 @@ function labels(){
     for(var tr=0;tr<3&&ly0===null;tr++){ var cy=by+tr*sy; if(on||free(bx,cy,lw,bh)) ly0=cy; }
     if(ly0===null) continue;
     claim(bx,ly0,lw,bh);
-    nd.tx0=bx-lw/2-4; nd.tx1=bx+lw/2+4; nd.ty0=ly0-bh/2; nd.ty1=ly0+bh/2;   /* where its name is, for clicking */
+    nd.tx0=bx-lw/2-4+LOFF.x; nd.tx1=bx+lw/2+4+LOFF.x; nd.ty0=ly0-bh/2+LOFF.y; nd.ty1=ly0+bh/2+LOFF.y;   /* where its name is, for clicking */
+    if(drift>1.5){   /* a fine thread from the name back down to its dot, so you can see which is which */
+      var ax=Math.max(bx-lw/2,Math.min(bx+lw/2,q.x-LOFF.x)), ay=Math.max(ly0-bh/2,Math.min(ly0+bh/2,q.y-LOFF.y));
+      octx.save(); octx.shadowBlur=0; octx.strokeStyle='rgba(14,14,16,'+(Math.min(1,drift/20)*0.45*near).toFixed(3)+')'; octx.lineWidth=0.8;
+      octx.beginPath(); octx.moveTo(ax,ay); octx.lineTo(q.x-LOFF.x,q.y-LOFF.y); octx.stroke(); octx.restore();
+      octx.shadowColor='rgba(243,245,247,0.95)'; octx.shadowBlur=10; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
+    }
     octx.textAlign='center'; say(lbl,bx,ly0);
     if(cap){
       var f0=octx.font; octx.font='400 '+cf.toFixed(1)+'px '+TXT;
@@ -633,6 +624,7 @@ function labels(){
     }
     octx.textAlign='left';
   }
+  octx.restore();
 }
 
 function hud(){ /* how to get around, and nothing else */
@@ -715,6 +707,7 @@ cv.addEventListener('pointermove',function(e){
   if(!drag){ return; }   /* hovering does nothing for now */
   var dx=e.clientX-lx,dy=e.clientY-ly; moved+=Math.abs(dx)+Math.abs(dy);
   pxT-=dx/(SC*zoom); pyT-=dy/(SC*zoom); px=pxT; py=pyT;
+  LV.x+=dx*0.9; LV.y+=dy*0.9;   /* the words, nearer to you, travel further */
   lx=e.clientX; ly=e.clientY;
 });
 cv.addEventListener('pointerleave',function(){hover=null;});
@@ -745,6 +738,8 @@ var last=0,acc=0;
 function loop(ts){
   var dt=Math.min(42,ts-(last||ts)); last=ts;
   ay=0; ax=0;   /* the board holds still: no sway, no tilt */
+  LV.x*=0.86; LV.y*=0.86;
+  LOFF.x+=(Math.max(-60,Math.min(60,LV.x))-LOFF.x)*0.18; LOFF.y+=(Math.max(-60,Math.min(60,LV.y))-LOFF.y)*0.18;
   NOW=ts; step(dt,ts); draw(ts);
   if(focus) placePanel();
   acc+=dt; if(acc>150){hud();acc=0;}
