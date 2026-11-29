@@ -59,21 +59,21 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 <!-- the drops melt into one liquid, which is then lit like mercury: a rounded body,
      a warm key light, cyan and violet catching from the sides, a soft shadow below -->
 <filter id="liquid" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
-  <feGaussianBlur id="lqBlur" in="SourceGraphic" stdDeviation="3" result="b"/>
+  <feGaussianBlur id="lqBlur" in="SourceGraphic" stdDeviation="1.7" result="b"/>
   <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -3.6" result="goo"/>
-  <feGaussianBlur id="lqH" in="goo" stdDeviation="2.7" result="h"/>
-  <feDiffuseLighting in="h" surfaceScale="7" diffuseConstant="1.05" lighting-color="#59616a" result="diff"><feDistantLight azimuth="235" elevation="42"/></feDiffuseLighting>
+  <feGaussianBlur id="lqH" in="goo" stdDeviation="1.6" result="h"/>
+  <feDiffuseLighting in="h" surfaceScale="5" diffuseConstant="1.05" lighting-color="#59616a" result="diff"><feDistantLight azimuth="235" elevation="42"/></feDiffuseLighting>
   <feFlood flood-color="#59616a" flood-opacity="0.35" result="amb"/>
   <feComposite in="diff" in2="amb" operator="arithmetic" k1="0" k2="1" k3="0.55" k4="0" result="body"/>
-  <feSpecularLighting in="h" surfaceScale="7" specularConstant="1.5" specularExponent="46" lighting-color="#ffe0cc" result="s0"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
+  <feSpecularLighting in="h" surfaceScale="5" specularConstant="1.5" specularExponent="46" lighting-color="#ffe0cc" result="s0"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
   <feComposite in="body" in2="s0" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m0"/>
-  <feSpecularLighting in="h" surfaceScale="7" specularConstant="0.9" specularExponent="16" lighting-color="#6fe6ff" result="s1"><feDistantLight azimuth="20" elevation="28"/></feSpecularLighting>
+  <feSpecularLighting in="h" surfaceScale="5" specularConstant="0.9" specularExponent="16" lighting-color="#6fe6ff" result="s1"><feDistantLight azimuth="20" elevation="28"/></feSpecularLighting>
   <feComposite in="m0" in2="s1" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m1"/>
-  <feSpecularLighting in="h" surfaceScale="7" specularConstant="0.6" specularExponent="14" lighting-color="#c49bff" result="s2"><feDistantLight azimuth="200" elevation="30"/></feSpecularLighting>
+  <feSpecularLighting in="h" surfaceScale="5" specularConstant="0.6" specularExponent="14" lighting-color="#c49bff" result="s2"><feDistantLight azimuth="200" elevation="30"/></feSpecularLighting>
   <feComposite in="m1" in2="s2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m2"/>
   <feComposite in="m2" in2="goo" operator="in" result="metal"/>
-  <feOffset in="goo" dx="0" dy="3" result="off"/>
-  <feGaussianBlur in="off" stdDeviation="3" result="offb"/>
+  <feOffset in="goo" dx="0" dy="2" result="off"/>
+  <feGaussianBlur in="off" stdDeviation="2" result="offb"/>
   <feFlood flood-color="#1b2230" flood-opacity="0.22" result="sh"/>
   <feComposite in="sh" in2="offb" operator="in" result="shadow"/>
   <feMerge><feMergeNode in="shadow"/><feMergeNode in="metal"/></feMerge>
@@ -278,7 +278,7 @@ function fit(){
    Each node is a cell body, a soft glow. Each connection is a thin curved fibre,
    and small signals travel along it. No digits: it should read as something grown. */
 var N=0,P=[];
-function wantN(){ return W<620?9000:(W<1000?15000:22000); }
+function wantN(){ return W<620?11000:(W<1000?18000:28000); }
 function pickEdge(i){   /* heavier fibres carry more signals */
   var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=Math.sqrt(WEIGHT[EDGES[j][2]]||0.5);
   var t=((i*0.618034)%1)*tot;
@@ -289,9 +289,17 @@ function settle(){ for(var i=0;i<P.length;i++){ var t=place(P[i],0); P[i].x=t[0]
 function makeField(){
   N=wantN();
   P=[];
-  for(var i=0;i<N;i++) P.push({e:pickEdge(i),n:i%NODES.length,edge:(i%10)<8,
-    u:Math.random(),sp:0.00005+Math.random()*0.00008,
-    r1:Math.random(),r2:Math.random(),r3:Math.random(),ph:Math.random()*6.283,x:0,y:0,z:0});
+  for(var i=0;i<N;i++){
+    var kind=(i%20)<15?'edge':((i%20)<17?'bulb':((i%20)<19?'spur':'node'));
+    var q={e:pickEdge(i),n:i%NODES.length,edge:kind==='edge'||kind==='bulb',kind:kind,
+      u:Math.random(),sp:0.00005+Math.random()*0.00008,
+      r1:Math.random(),r2:Math.random(),r3:Math.random(),ph:Math.random()*6.283,x:0,y:0,z:0};
+    /* bulbs sit still at a few fixed points along each fibre, like synaptic boutons */
+    if(kind==='bulb'){ var slot=(i>>2)%3; q.u=0.22+slot*0.28+(((q.e*37)%11)/11-0.5)*0.12; q.sp=0; }
+    /* spurs: short tapering dendrites reaching out from each node, a few per node */
+    if(kind==='spur'){ var sn=(i>>1)%5; q.ang=((q.n*73+sn*131)%360)*Math.PI/180; q.len=22+((q.n*29+sn*17)%26); q.u=Math.random(); }
+    P.push(q);
+  }
 }
 function edgeOn(e){
   if(e[3]&&e[3]!==mode) return false;
@@ -324,7 +332,7 @@ function place(p,ts){
   if(p.edge){
     var e=EDGES[p.e],a=node(e[0]),b=node(e[1]);
     if(!a||!b) return [0,0,0];
-    var c=ctrl(p.e), u=(p.u+ts*p.sp*0.45)%1;   /* slow, like a heavy liquid */
+    var c=ctrl(p.e), u=p.kind==='bulb'?p.u:(p.u+ts*p.sp*0.45)%1;   /* slow, like a heavy liquid */
     if(e[2]==='back'||e[2]==='loop') u=1-u;
     p.cu=u; p.rev=(e[2]==='back'||e[2]==='loop');            /* the return paths run downward */
     var sw=Math.sin(u*Math.PI);
@@ -333,7 +341,11 @@ function place(p,ts){
             bez(a.z,c[2],c[5],b.z,u)+(p.r3-0.5)*4*sw];
   }
   var nd=NODES[p.n],t=ts*0.00018+p.ph;
-  var rr=(nd.k==='rung'||nd.k==='hub')?22:15;
+  if(p.kind==='spur'){
+    var v=(p.u+ts*p.sp*0.3)%1, bend=Math.sin(v*2.2)*0.5, ang=p.ang+bend*0.6;
+    return [nd.x+Math.cos(ang)*p.len*v, nd.y+Math.sin(ang)*p.len*v, nd.z+(p.r3-0.5)*6];
+  }
+  var rr=(nd.k==='rung'||nd.k==='hub')?14:9;   /* the cell body: a small tight drop */
   return [nd.x+Math.cos(t)*rr*(0.3+p.r1*0.7),
           nd.y+Math.sin(t*1.3+p.r2*6)*rr*(0.3+p.r2*0.7),
           nd.z+Math.sin(t*0.8+p.r3*6)*rr];
@@ -352,7 +364,7 @@ function draw(ts){
   var i,p,q,a,e,wt;
   var zs=Math.max(0.3,Math.min(2.4,zoom/0.8));
   /* the melt scales with zoom, so threads stay threads close up and far out */
-  if(Math.abs(zs-lqZ)>0.05){ lqZ=zs; lqBlur.setAttribute('stdDeviation',Math.max(0.7,2.4*zs).toFixed(2)); lqH.setAttribute('stdDeviation',Math.max(0.8,2.2*zs).toFixed(2)); }
+  if(Math.abs(zs-lqZ)>0.05){ lqZ=zs; lqBlur.setAttribute('stdDeviation',Math.max(0.6,1.7*zs).toFixed(2)); lqH.setAttribute('stdDeviation',Math.max(0.7,1.6*zs).toFixed(2)); }
   ctx.fillStyle='#fff';
   for(i=0;i<P.length;i++){
     p=P[i];
@@ -362,7 +374,10 @@ function draw(ts){
     q=proj(p.x,p.y,p.z); if(!q) continue;
     if(q.x<-8||q.y<-8||q.x>W+8||q.y>H+8) continue;
     ctx.globalAlpha=a;
-    ctx.beginPath(); ctx.arc(q.x,q.y,1.6*(0.8+0.35*wt)*zs*q.d,0,6.2832); ctx.fill();
+    var rad=1.05*(0.75+0.3*wt)*zs*q.d;
+    if(p.kind==='bulb') rad*=2.1;
+    else if(p.kind==='spur') rad*=0.9*(1-0.6*((p.u+ts*p.sp*0.3)%1));
+    ctx.beginPath(); ctx.arc(q.x,q.y,rad,0,6.2832); ctx.fill();
   }
   ctx.globalAlpha=1;
   labels();
