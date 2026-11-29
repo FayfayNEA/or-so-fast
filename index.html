@@ -416,8 +416,13 @@ function clash(i,j,S){
   var e=EDGES[i],f=EDGES[j];
   var shared=(e[0]===f[0]||e[0]===f[1]||e[1]===f[0]||e[1]===f[1]);
   var P=S[i],Q=S[j],a,b;
-  if(shared){   /* they may join at the node they share, but not run alongside each other away from it */
-    for(a=5;a<P.length-5;a++) for(b=5;b<Q.length-5;b++){ var sx=P[a][0]-Q[b][0],sy=P[a][1]-Q[b][1]; if(sx*sx+sy*sy<22*22) return true; }
+  if(shared){   /* they may only touch right at the node they share: anywhere else, separate layers */
+    var sid=(e[0]===f[0]||e[0]===f[1])?e[0]:e[1], sn=node(sid);
+    function far(pt){ var dx=pt[0]-sn.x, dy=pt[1]-sn.y; return dx*dx+dy*dy>45*45; }
+    for(a=0;a<P.length;a++){ if(!far(P[a])) continue;
+      for(b=0;b<Q.length;b++){ if(!far(Q[b])) continue; var sx=P[a][0]-Q[b][0],sy=P[a][1]-Q[b][1]; if(sx*sx+sy*sy<22*22) return true; } }
+    for(a=1;a<P.length;a++){ if(!far(P[a])||!far(P[a-1])) continue;
+      for(b=1;b<Q.length;b++){ if(!far(Q[b])||!far(Q[b-1])) continue; if(cross(P[a-1],P[a],Q[b-1],Q[b])) return true; } }
     return false;
   }
   for(a=0;a<P.length;a++) for(b=0;b<Q.length;b++){ var dx=P[a][0]-Q[b][0],dy=P[a][1]-Q[b][1]; if(dx*dx+dy*dy<26*26) return true; }
