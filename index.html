@@ -207,6 +207,8 @@ EDGES.push(['dg_think','dg_conc','in'],['dg_emo','dg_conc','up'],['dg_conc','dg_
     k4:['association','thoughts'],              /* correct assumption: "also what existence means" ... "also in that" (plus thoughts) */
     k2:['association','thoughts','recognition'],/* inference: "what existence means plus thoughts" ... "also connected to recognition" */
     k3:['conception'],                          /* subsequent cognition: "becomes conception, existence created" */
+    k5:['hearing','taste','feeling','smelling','thoughts'],   /* indeterminate perception: "things that go through hearing, tasting,
+                                                   feeling, smelling, and thinking, but they never go to an emotion" */
     k1:GATES                                    /* direct perception: "taste, mouth, seeing, feeling, smelling, thoughts" */
   };
   for(var k in P) for(var i=0;i<P[k].length;i++) EDGES.push([k,P[k][i],'perc']);

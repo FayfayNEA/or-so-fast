@@ -53,7 +53,7 @@ other. Curved strings run from each to where it acts.
 |---|---|
 | Wrong cognition | all six senses |
 | Doubt | association |
-| Indeterminate perception | nothing yet |
+| Indeterminate perception | hearing, tasting, feeling, smelling, thinking; never on to emotion |
 | Correct assumption | association, thinking |
 | Inference | association, thinking, recognition |
 | Subsequent cognition | conception |
