@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Or So Fast: 50 Looks</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500&display=swap">
+<style>
+/* A sheet of fifty looks for the or-so-fast map. Each tile runs the same small network;
+   only material, colour and ground change. Most lean toward liquid metal: dots that
+   melt into one another and catch light like mercury. */
+:root{
+  --ink:#141518; --text:#e6e8eb; --text-2:#9aa0a8; --hair:#2a2d32;
+  --font:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--text);font-family:var(--font);text-transform:lowercase}
+header{padding:28px 16px 8px;max-width:1500px;margin:0 auto}
+h1{font-weight:400;font-size:18px;margin:0 0 6px}
+header p{margin:0;color:var(--text-2);font-size:13px;line-height:1.6;max-width:60ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;padding:18px 16px 60px;max-width:1500px;margin:0 auto}
+figure{margin:0;cursor:pointer}
+.tile{position:relative;aspect-ratio:3/2;border-radius:12px;overflow:hidden;border:1px solid var(--hair)}
+.tile canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+figcaption{display:flex;gap:8px;align-items:baseline;padding:7px 2px 0;font-size:12px;color:var(--text-2)}
+figcaption b{font-weight:500;color:var(--text)}
+figure.big{grid-column:1/-1}
+figure.big .tile{aspect-ratio:16/7}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>or so fast: fifty looks</h1>
+  <p>Same network in every tile, different material. Most are liquid metal: dots that melt together like mercury. Click a tile to see it large; click again to shrink. Tell me the number you like.</p>
+</header>
+<div class="grid" id="grid"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- one small network, shared by every tile ---------- */
+var NODES={
+  watch:[0,-110], assoc:[0,-60], recog:[0,-10], conc:[0,40], emo:[0,88],
+  wa:[-80,-110], wn:[80,-110],
+  t1:[-120,140], t2:[-72,150], t3:[-24,155], t4:[24,155], t5:[72,150], t6:[120,140],
+  p1:[-195,-80], p2:[-195,0], p3:[-195,80], q1:[195,-95], q2:[195,-30], q3:[195,35], q4:[195,100],
+  idea:[-180,150]
+};
+var E=[['emo','conc',1],['conc','recog',1],['recog','assoc',1],['assoc','watch',1],
+  ['watch','wa',.7],['watch','wn',.7],['t6','conc',.5],
+  ['wa','assoc',.45],['wa','recog',.45],['wa','emo',.45]];
+['t1','t2','t3','t4','t5','t6'].forEach(function(t){E.push([t,'emo',.5]);E.push([t,'idea',.35]);});
+E.push(['idea','conc',.6]);
+[['p1','t1'],['p1','t3'],['p1','t6'],['p2','assoc'],['p3','t2'],['p3','t4'],
+ ['q1','assoc'],['q1','t6'],['q2','assoc'],['q2','recog'],['q3','conc'],['q3','assoc'],['q4','t3'],['q4','t5'],['wn','q4']]
+ .forEach(function(e){E.push([e[0],e[1],.28]);});
+
+function ctrl(i){
+  var a=NODES[E[i][0]],b=NODES[E[i][1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+  var h=((i*7919)%97)/97-0.5, k1=0.16+h*0.2, k2=-0.1+h*0.14;
+  return [a[0]+dx/3+nx*L*k1,a[1]+dy/3+ny*L*k1,a[0]+dx*2/3+nx*L*k2,a[1]+dy*2/3+ny*L*k2];
+}
+var C=E.map(function(_,i){return ctrl(i);});
+function bez(a,c,d,b,u){var v=1-u;return v*v*v*a+3*v*v*u*c+3*v*u*u*d+u*u*u*b;}
+function at(i,u){var a=NODES[E[i][0]],b=NODES[E[i][1]],c=C[i];return [bez(a[0],c[0],c[2],b[0],u),bez(a[1],c[1],c[3],b[1],u)];}
+
+/* ---------- the fifty looks ----------
+   ground: tile background.  mat: 'merc' melts dots into lit liquid metal (SVG filter),
+   'goo' melts them flat, 'dot' leaves them as dots, 'glow' adds light.
+   base/lights: the metal's body colour and the coloured lights that catch it. */
+var W='#ffffff';
+var LOOKS=[
+ ['mercury on black',        {g:'#0b0c0e', mat:'merc', base:'#8d939b', L:[[W,-40,-60,140]]}],
+ ['mercury on graphite',     {g:'#1d2025', mat:'merc', base:'#9aa1aa', L:[[W,-40,-60,140]]}],
+ ['mercury on bone',         {g:'#ece9e2', mat:'merc', base:'#5f656d', L:[[W,-40,-60,140]]}],
+ ['mercury on silver',       {g:'#cfd4d9', mat:'merc', base:'#4e555d', L:[[W,-50,-70,150]]}],
+ ['mercury on white',        {g:'#f6f7f8', mat:'merc', base:'#6b727a', L:[[W,-40,-60,140]]}],
+ ['heavy mercury',           {g:'#0e0f12', mat:'merc', base:'#7f868e', L:[[W,-30,-50,120]], blur:6, size:3.2}],
+ ['mercury beads',           {g:'#15171a', mat:'merc', base:'#9aa1aa', L:[[W,-40,-60,140]], blur:2.5, size:2.2, n:.7}],
+ ['mercury threads',         {g:'#101114', mat:'merc', base:'#a3aab2', L:[[W,-40,-60,160]], blur:3, size:1.6, n:1.5}],
+ ['pooled mercury',          {g:'#0b0c0e', mat:'merc', base:'#888f97', L:[[W,-40,-60,130]], blob:2.2}],
+ ['slow mercury',            {g:'#121316', mat:'merc', base:'#959ca4', L:[[W,-40,-60,140]], sp:.4}],
+ ['mercury, cyan light',     {g:'#0b0d10', mat:'merc', base:'#7c848d', L:[[W,-40,-60,150],['#55e0ff',220,40,90]]}],
+ ['mercury, rose light',     {g:'#0d0b0d', mat:'merc', base:'#857d86', L:[[W,-40,-60,150],['#ff7ab8',220,40,90]]}],
+ ['oil-slick mercury',       {g:'#0b0c0f', mat:'merc', base:'#7d8590', L:[['#9ff3ff',-60,-40,120],['#d39bff',140,-60,120],['#ffd29b',60,160,110]]}],
+ ['pearl mercury',           {g:'#e9eaee', mat:'merc', base:'#a7adb6', L:[['#ffe9f6',-60,-50,120],['#e3fbff',150,30,120]]}],
+ ['moonlit mercury',         {g:'#0a1020', mat:'merc', base:'#7f8aa0', L:[['#d8e6ff',-40,-70,150]]}],
+ ['mercury at dusk',         {g:'#1a1420', mat:'merc', base:'#8a8293', L:[['#ffc9a8',-60,-50,130],['#a8b8ff',160,40,110]]}],
+ ['cold chrome',             {g:'#0c1014', mat:'merc', base:'#90a3b3', L:[['#e9f6ff',-40,-60,140]]}],
+ ['warm chrome',             {g:'#14110d', mat:'merc', base:'#a39a8d', L:[['#fff1dc',-40,-60,140]]}],
+ ['black mercury',           {g:'#d9dce0', mat:'merc', base:'#1f2328', L:[[W,-40,-60,140]]}],
+ ['mercury, two suns',       {g:'#0d0e10', mat:'merc', base:'#878e96', L:[[W,-60,-60,130],[W,220,120,110]]}],
+ ['liquid gold',             {g:'#0e0b06', mat:'merc', base:'#9b7a3a', L:[['#fff2c4',-40,-60,140]]}],
+ ['liquid gold on cream',    {g:'#f2ece0', mat:'merc', base:'#a07a2e', L:[['#fff8e0',-40,-60,140]]}],
+ ['rose gold',               {g:'#120d0d', mat:'merc', base:'#a77c73', L:[['#ffe6dd',-40,-60,140]]}],
+ ['liquid copper',           {g:'#0e0a08', mat:'merc', base:'#9a5e3a', L:[['#ffd9bf',-40,-60,140]]}],
+ ['anodised titanium',       {g:'#0a0b10', mat:'merc', base:'#5b6b8f', L:[['#b6a2ff',-60,-50,120],['#5fe7d4',160,30,110]]}],
+ ['hematite',                {g:'#121214', mat:'merc', base:'#3d3f45', L:[['#c8ccd4',-40,-60,140]]}],
+ ['platinum on navy',        {g:'#0b1430', mat:'merc', base:'#a9b0bd', L:[[W,-40,-60,140]]}],
+ ['liquid glass',            {g:'#0d1012', mat:'merc', base:'#2a3a40', L:[['#bff6ff',-40,-60,120]], alpha:.75}],
+ ['soap film',               {g:'#101114', mat:'merc', base:'#3c4048', L:[['#7dffd6',-60,-50,110],['#ff8ad8',150,-40,110],['#fff38a',40,170,110]]}],
+ ['frost',                   {g:'#dfe7ee', mat:'merc', base:'#9fb1c2', L:[[W,-40,-60,140]]}],
+ ['flat mercury',            {g:'#121316', mat:'goo', col:'#a7adb5'}],
+ ['flat mercury on white',   {g:'#f3f4f5', mat:'goo', col:'#5d636b'}],
+ ['flat ink',                {g:'#ece8df', mat:'goo', col:'#1c1d20'}],
+ ['flat moss',               {g:'#101310', mat:'goo', col:'#8fa68a'}],
+ ['flat iridescent',         {g:'#0e0f12', mat:'goo', col:'iri'}],
+ ['silver dots',             {g:'#0f1012', mat:'dot', col:'#c3c8ce', size:1.2}],
+ ['silver dots on silver',   {g:'#d7dbdf', mat:'dot', col:'#3e454d', size:1.2}],
+ ['iridescent dots',         {g:'#0d0e11', mat:'dot', col:'iri', size:1.3}],
+ ['iridescent dots on pearl',{g:'#e6e8ec', mat:'dot', col:'iri-d', size:1.3}],
+ ['bone dots (current)',     {g:'#171612', mat:'dot', col:'#e6dcc6', size:1.1}],
+ ['glowing silver',          {g:'#08090b', mat:'glow', col:'#c9d1da', size:1.2}],
+ ['glowing cyan',            {g:'#05080b', mat:'glow', col:'#7fe3ff', size:1.2}],
+ ['glowing iridescent',      {g:'#07080b', mat:'glow', col:'iri', size:1.2}],
+ ['starfield',               {g:'#060814', mat:'glow', col:'#e8eeff', size:.9, n:.6}],
+ ['mercury mist',            {g:'#0e0f12', mat:'merc', base:'#8b929a', L:[[W,-40,-60,140]], blur:8, size:1.4, n:1.6}],
+ ['mercury rain',            {g:'#0f1114', mat:'merc', base:'#9ba2ab', L:[[W,-40,-60,140]], drip:1}],
+ ['mercury on slate',        {g:'#2b3037', mat:'merc', base:'#a8afb8', L:[[W,-40,-60,140]]}],
+ ['mercury on sand',         {g:'#d9cfbf', mat:'merc', base:'#5a5f66', L:[[W,-40,-60,140]]}],
+ ['mercury on moss',         {g:'#141a14', mat:'merc', base:'#8a948c', L:[['#eaffef',-40,-60,140]]}],
+ ['mercury on deep red',     {g:'#1c0b0d', mat:'merc', base:'#968b8d', L:[['#ffe3e6',-40,-60,140]]}]
+];
+
+/* ---------- SVG filters: melt, then light the melted shape like metal ---------- */
+var defs=document.getElementById('defs'), NS='http://www.w3.org/2000/svg';
+function el(t,a,kids){var n=document.createElementNS(NS,t);for(var k in a)n.setAttribute(k,a[k]);(kids||[]).forEach(function(c){n.appendChild(c);});return n;}
+function hexRGB(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];}
+function addFilter(id,o){
+  var blur=o.blur||2.6, kids=[
+    el('feGaussianBlur',{in:'SourceGraphic',stdDeviation:blur,result:'b'}),
+    el('feColorMatrix',{in:'b',mode:'matrix',values:'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -6',result:'goo'})];
+  if(o.mat==='merc'){
+    var bc=hexRGB(o.base);
+    kids.push(el('feGaussianBlur',{in:'goo',stdDeviation:Math.max(1.6,blur*0.55),result:'soft'}));
+    kids.push(el('feFlood',{'flood-color':o.base,result:'body'}));
+    kids.push(el('feComposite',{in:'body',in2:'goo',operator:'in',result:'base'}));
+    var last='base';
+    o.L.forEach(function(l,j){
+      kids.push(el('feSpecularLighting',{in:'soft',surfaceScale:6,specularConstant:1.15,specularExponent:24,'lighting-color':l[0],result:'s'+j},
+        [el('fePointLight',{x:l[1],y:l[2],z:l[3]})]));
+      kids.push(el('feComposite',{in:'s'+j,in2:'goo',operator:'in',result:'si'+j}));
+      kids.push(el('feComposite',{in:last,in2:'si'+j,operator:'arithmetic',k1:0,k2:1,k3:1,k4:0,result:'m'+j}));
+      last='m'+j;
+    });
+    /* a dark rim where the metal meets the ground, so it reads as a surface */
+    kids.push(el('feMorphology',{in:'goo',operator:'erode',radius:1,result:'inner'}));
+    kids.push(el('feComposite',{in:'goo',in2:'inner',operator:'out',result:'rim'}));
+    kids.push(el('feFlood',{'flood-color':'#000','flood-opacity':0.35,result:'rc'}));
+    kids.push(el('feComposite',{in:'rc',in2:'rim',operator:'in',result:'rimc'}));
+    kids.push(el('feMerge',{},[el('feMergeNode',{in:last}),el('feMergeNode',{in:'rimc'})]));
+  }
+  defs.appendChild(el('filter',{id:id,x:'-10%',y:'-10%',width:'120%',height:'120%','color-interpolation-filters':'sRGB'},kids));
+}
+
+/* ---------- tiles ---------- */
+var grid=document.getElementById('grid'), tiles=[];
+LOOKS.forEach(function(look,i){
+  var o=look[1], id='f'+i;
+  if(o.mat==='merc'||o.mat==='goo') addFilter(id,o);
+  var fig=document.createElement('figure');
+  var t=document.createElement('div'); t.className='tile'; t.style.background=o.g;
+  var cv=document.createElement('canvas');
+  if(o.mat==='merc'||o.mat==='goo') cv.style.filter='url(#'+id+')';
+  t.appendChild(cv); fig.appendChild(t);
+  var cap=document.createElement('figcaption');
+  cap.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span>'+look[0]+'</span>';
+  fig.appendChild(cap); grid.appendChild(fig);
+  var T={cv:cv,ctx:cv.getContext('2d'),o:o,vis:false,P:[],w:0,h:0};
+  fig.addEventListener('click',function(){fig.classList.toggle('big');requestAnimationFrame(function(){size(T);});});
+  tiles.push(T);
+});
+
+/* particles: most ride the fibres, the rest pool at the nodes; heavier fibres carry more */
+function seed(T){
+  var o=T.o, n=Math.round((o.mat==='merc'||o.mat==='goo'?1300:600)*(o.n||1)), tot=0; E.forEach(function(e){tot+=e[2];});
+  var keys=Object.keys(NODES); T.P=[];
+  for(var i=0;i<n;i++){
+    if(i%6===0){ T.P.push({node:keys[i%keys.length],ph:Math.random()*6.28,r:Math.random()}); continue; }
+    var t=Math.random()*tot,j=0; for(;j<E.length;j++){t-=E[j][2]; if(t<=0) break;}
+    T.P.push({e:Math.min(j,E.length-1),u:Math.random(),sp:0.00006+Math.random()*0.00008,j1:Math.random()-0.5,j2:Math.random()-0.5});
+  }
+}
+function size(T){
+  var r=T.cv.getBoundingClientRect(), dp=Math.min(1.5,window.devicePixelRatio||1);
+  T.w=r.width; T.h=r.height; T.cv.width=Math.round(r.width*dp); T.cv.height=Math.round(r.height*dp);
+  T.ctx.setTransform(dp,0,0,dp,0,0);
+}
+function iri(x,y,ts,dark){
+  var h=(220+80*Math.sin(x*0.02+y*0.015+ts*0.0003))|0;
+  return dark?'hsl('+h+',38%,36%)':'hsl('+h+',60%,74%)';
+}
+function draw(T,ts){
+  var o=T.o, c=T.ctx, w=T.w, h=T.h; if(!w) return;
+  var s=Math.min(w/480,h/340), cx=w/2, cy=h/2+4;
+  c.clearRect(0,0,w,h);
+  var metal=(o.mat==='merc'||o.mat==='goo');
+  c.globalCompositeOperation=o.mat==='glow'?'lighter':'source-over';
+  var base=(o.size||(metal?3.4:1.2))*Math.max(0.75,s*1.15), sp=o.sp||1;
+  for(var i=0;i<T.P.length;i++){
+    var p=T.P[i], x, y, wt=1;
+    if(p.node){
+      var nd=NODES[p.node], rr=(o.blob||1)*9*(0.3+p.r*0.7), a=ts*0.0006*sp+p.ph;
+      x=nd[0]+Math.cos(a)*rr; y=nd[1]+Math.sin(a*1.3)*rr*0.7;
+    } else {
+      var u=(p.u+ts*p.sp*sp)%1, q=at(p.e,u); wt=E[p.e][2];
+      x=q[0]+p.j1*3; y=q[1]+p.j2*3;
+      if(o.drip) y+=Math.sin(u*Math.PI)*6*Math.sin(ts*0.002+p.e);
+    }
+    var X=cx+x*s, Y=cy+y*s, rad=base*(0.55+0.6*wt);
+    var col=o.col||'#fff';
+    if(col==='iri') col=iri(x,y,ts,false); else if(col==='iri-d') col=iri(x,y,ts,true);
+    c.fillStyle=metal&&o.mat==='merc'?'#fff':col;
+    c.globalAlpha=metal?1:(o.mat==='glow'?0.55:0.8)*(0.45+0.55*wt);
+    if(o.mat==='merc'&&o.alpha) c.globalAlpha=o.alpha;
+    c.beginPath(); c.arc(X,Y,rad,0,6.2832); c.fill();
+  }
+  c.globalAlpha=1; c.globalCompositeOperation='source-over';
+}
+
+/* animate only the tiles on screen */
+var io=new IntersectionObserver(function(es){es.forEach(function(en){var T=tiles.find(function(t){return t.cv.parentNode===en.target;}); if(T){T.vis=en.isIntersecting; if(T.vis&&!T.w) size(T);} });},{rootMargin:'100px'});
+tiles.forEach(function(T){seed(T); io.observe(T.cv.parentNode);});
+window.addEventListener('resize',function(){tiles.forEach(function(T){if(T.vis) size(T);});},{passive:true});
+var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches, last=0;
+function loop(ts){
+  if(ts-last>33){ last=ts; tiles.forEach(function(T){ if(T.vis) draw(T,reduce?1000:ts); }); }
+  if(!reduce) requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+if(reduce) setTimeout(function(){tiles.forEach(function(T){size(T);draw(T,1000);});},200);
+})();
+</script>
+</body>
+</html>
