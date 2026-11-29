@@ -80,7 +80,12 @@ removed without destroying the idea of a dog.
 
 - Present: thinking, an idea, conception, recognition, association, wrong
   cognition (often), doubt, correct assumption (a lucky guess), inference,
-  subsequent cognition. Not indeterminate perception.
+  subsequent cognition, indeterminate perception (input that arrives but is
+  never attended to).
+- An idea, conception, recognition and association flicker: in a model they
+  exist only while being thought, and are never established.
+- No watching: a model can't recursively think about itself and change on its
+  own.
 - A model can see and hear, but only as subsequent cognition, never as direct
   perception, so seeing and hearing connect only to subsequent cognition.
 - A model's wrong cognition lands in its thinking and what it conceives.
