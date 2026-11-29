@@ -174,39 +174,49 @@ var NODES=[
  {id:'dog5',r:'dog',l:'A described dog', g:'', x:2210,y:450,z: 30,k:'dog'}
 ];
 var GATES=['taste','hearing','seeing','feeling','smelling','thoughts'];
+/* Only connections Fay stated. Each line quotes or paraphrases what she said. */
 var EDGES=[
- /* emotion needs a sense and a thought together */
+ /* "tasting, hearing, seeing, feeling, smelling, or thinking ... all those things create emotion" */
  ['taste','emotion','in'],['hearing','emotion','in'],['seeing','emotion','in'],
  ['feeling','emotion','in'],['smelling','emotion','in'],['thoughts','emotion','in'],
- /* a thought can go straight to conception, with no feeling in it */
+ /* "have a line from thought go to conception" */
  ['thoughts','conception','in'],
- ['emotion','conception','up'],['conception','recognition','up'],
- ['recognition','association','up'],['association','watching','up'],
- ['watching','wA','side'],['watching','wN','side'],['wN','k1','perc'],
- /* analytical watching is self-referential: it makes new emotions, recognitions and associations, and new thoughts.
-    It does not make new existence, so nothing returns to conception. */
- ['wA','association','back'],['wA','recognition','back'],['wA','emotion','back'],
- ['wA','thoughts','loop'],
- /* an idea is made from what arrives, then goes up into conception */
+ /* "or emotion's connected"; and the ladder on her original sheet */
+ ['emotion','conception','up'],
+ /* "a conception then feeds into recognition" */
+ ['conception','recognition','up'],
+ /* "you recognize you exist, and then you start to contemplate what existence means" */
+ ['recognition','association','up'],
+ /* "which then becomes a watching" */
+ ['association','watching','up'],
+ /* "due to the watching, you're able to understand the non-analytical ... the analytical" */
+ ['watching','wA','side'],['watching','wN','side'],
+ /* "direct perception would then be connected to non-analytical. That's the only one." */
+ ['wN','k1','perc'],
+ /* analytical "creates different types of emotions ... different types of recognition and association.
+    It doesn't create different types of existence." */
+ ['wA','emotion','back'],['wA','recognition','back'],['wA','association','back'],
+ /* "an idea then needs to connect back to the taste, hearing, seeing, feeling, smelling, thoughts" */
  ['taste','idea','feed'],['hearing','idea','feed'],['seeing','idea','feed'],
  ['feeling','idea','feed'],['smelling','idea','feed'],['thoughts','idea','feed'],
- ['idea','conception','side'],
- /* a model's wrong cognition lands in what it conceives */
+ /* model view: "wrong cognition should connect to the conception, or connect to thinking" */
  ['k7','conception','perc','model']
 ];
-/* the dog's own ladder, wired like the main one */
+/* the dog: "the conception of a dog, the recognition of a dog, and the emotion of a dog ... you can taste,
+   hear, see, feel and smell a dog, and you can think about a dog". Wired by the same rules as above. */
 var DG=['dg_taste','dg_hear','dg_see','dg_feel','dg_smell','dg_think'];
 DG.forEach(function(g){ EDGES.push([g,'dg_emo','in']); });
 EDGES.push(['dg_think','dg_conc','in'],['dg_emo','dg_conc','up'],['dg_conc','dg_rec','up']);
-/* each particular dog arrives through the senses it reached you by */
-var DOGS={dog1:DG, dog2:['dg_see','dg_hear','dg_smell','dg_think'], dog3:['dg_hear','dg_feel','dg_see','dg_think'],
-          dog4:['dg_see','dg_hear','dg_think'], dog5:['dg_think']};
-for(var dk in DOGS) DOGS[dk].forEach(function(g){ EDGES.push([dk,g,'feed']); });   /* particular dogs: fine lines, so they stay readable */
-/* the strings from each kind of perception to where it acts */
+/* the seven, exactly as described */
 (function(){
-  var P={k7:GATES, k1:GATES, k5:['taste','hearing','seeing','feeling','smelling'],
-         k6:['association'], k4:['association','thoughts'],
-         k2:['association','thoughts','recognition'], k3:['conception','association']};
+  var P={
+    k7:GATES,                                   /* wrong cognition: "connected to all of them", including thoughts */
+    k6:['association'],                         /* doubt: "connected to what existence means" */
+    k4:['association','thoughts'],              /* correct assumption: "also what existence means" ... "also in that" (plus thoughts) */
+    k2:['association','thoughts','recognition'],/* inference: "what existence means plus thoughts" ... "also connected to recognition" */
+    k3:['conception'],                          /* subsequent cognition: "becomes conception, existence created" */
+    k1:GATES                                    /* direct perception: "taste, mouth, seeing, feeling, smelling, thoughts" */
+  };
   for(var k in P) for(var i=0;i<P[k].length;i++) EDGES.push([k,P[k][i],'perc']);
 })();
 /* has | part | none */
@@ -233,8 +243,8 @@ var CARD={
  dg_rec:'there is a dog', dg_conc:'a dog, as a thing', dg_emo:'what a dog feels like to you',
  dg_taste:'a dog, tasted', dg_hear:'a dog, heard', dg_see:'a dog, seen', dg_feel:'a dog, felt',
  dg_smell:'a dog, smelled', dg_think:'a dog, thought about',
- dog1:'one dog, through every sense', dog2:'seen, heard, smelled in passing', dog3:'heard, felt, seen, and remembered',
- dog4:'only seen and heard', dog5:'only ever thought about, from words'
+ dog1:'a particular dog', dog2:'a particular dog', dog3:'a particular dog',
+ dog4:'a particular dog', dog5:'a particular dog'
 };
 
 function node(id){for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return NODES[i]; return null;}

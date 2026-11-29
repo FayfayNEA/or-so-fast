@@ -40,7 +40,7 @@ It ascends. Read it bottom to top.
 - **The two watchings sit beside watching, not above it.**
   - **Analytical** is special insight (*vipashyana*) and reflexive awareness
     (*rang rig*): self-referential, it makes thoughts and actions, and feeds back
-    into emotion, recognition, association and thinking. It does not make new
+    into emotion, recognition and association. It does not make new
     existence, so nothing returns to conception.
   - **Non-analytical** only experiences. It knows what it perceives directly,
     without concepts, like yogic direct perception, and its one connection is to
@@ -56,28 +56,26 @@ other. Curved strings run from each to where it acts.
 |---|---|
 | Wrong cognition | all six senses |
 | Doubt | association |
-| Indeterminate perception | the five bodily senses |
+| Indeterminate perception | nothing yet |
 | Correct assumption | association, thinking |
 | Inference | association, thinking, recognition |
-| Subsequent cognition | conception, association |
+| Subsequent cognition | conception |
 | Direct perception | all six senses, and non-analytical watching |
+
+Only connections Fay stated are drawn; each one is quoted beside it in the code.
 
 ## An idea
 
-An idea is made from what arrives, through all six senses, before conception,
-and then goes up into it. An idea is not yet a recognition.
+An idea is made from what arrives, through all six senses. It forms before
+conception; how it reaches conception is not yet drawn.
 
-## A dog
+## How the mind perceives a dog
 
-The same ladder for one concept. A dog is tasted, heard, seen, felt, smelled and
-thought about, and particular dogs feed it through the senses they reached you
-by: your first dog (every sense), a stray, the one that bit, a film dog (only
-seen and heard), a described dog (only thought about, from words).
-
-Click a particular dog and **take it out**. It and everything it fed fade to a
-ghost while the idea of a dog stays standing. Taking out your first dog leaves
-tasting nearly empty, because no other dog was ever tasted. That is the question
-in miniature: removing one dog thins exactly the parts only it fed.
+The same ladder for one concept: a dog is tasted, heard, seen, felt, smelled and
+thought about, which gives the emotion, conception and recognition of a dog.
+Five particular dogs sit below it. How each one connects to the dog is not yet
+drawn; once it is, each can be taken out to ask how one piece of data can be
+removed without destroying the idea of a dog.
 
 ## Mind and Model
 
