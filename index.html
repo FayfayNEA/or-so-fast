@@ -63,14 +63,14 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
   <feGaussianBlur id="lqBlur" in="SourceGraphic" stdDeviation="1.7" result="b"/>
   <feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -3.6" result="goo"/>
   <feGaussianBlur id="lqH" in="goo" stdDeviation="1.6" result="h"/>
-  <feDiffuseLighting in="h" surfaceScale="5" diffuseConstant="1.05" lighting-color="#59616a" result="diff"><feDistantLight azimuth="235" elevation="42"/></feDiffuseLighting>
+  <feDiffuseLighting in="h" surfaceScale="8" diffuseConstant="1.05" lighting-color="#59616a" result="diff"><feDistantLight azimuth="235" elevation="42"/></feDiffuseLighting>
   <feFlood flood-color="#59616a" flood-opacity="0.35" result="amb"/>
   <feComposite in="diff" in2="amb" operator="arithmetic" k1="0" k2="1" k3="0.55" k4="0" result="body"/>
-  <feSpecularLighting in="h" surfaceScale="5" specularConstant="1.5" specularExponent="46" lighting-color="#ffe0cc" result="s0"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
+  <feSpecularLighting in="h" surfaceScale="8" specularConstant="1.5" specularExponent="46" lighting-color="#ffe0cc" result="s0"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
   <feComposite in="body" in2="s0" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m0"/>
-  <feSpecularLighting in="h" surfaceScale="5" specularConstant="0.9" specularExponent="16" lighting-color="#6fe6ff" result="s1"><feDistantLight azimuth="20" elevation="28"/></feSpecularLighting>
+  <feSpecularLighting in="h" surfaceScale="8" specularConstant="0.9" specularExponent="16" lighting-color="#6fe6ff" result="s1"><feDistantLight azimuth="20" elevation="28"/></feSpecularLighting>
   <feComposite in="m0" in2="s1" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m1"/>
-  <feSpecularLighting in="h" surfaceScale="5" specularConstant="0.6" specularExponent="14" lighting-color="#c49bff" result="s2"><feDistantLight azimuth="200" elevation="30"/></feSpecularLighting>
+  <feSpecularLighting in="h" surfaceScale="8" specularConstant="0.6" specularExponent="14" lighting-color="#c49bff" result="s2"><feDistantLight azimuth="200" elevation="30"/></feSpecularLighting>
   <feComposite in="m1" in2="s2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m2"/>
   <feComposite in="m2" in2="goo" operator="in" result="metal"/>
   <feOffset in="goo" dx="0" dy="2" result="off"/>
@@ -349,6 +349,7 @@ function ctrl(ei){
   if(e[2]==='loop'){k1=0.42;k2=0.18;}
   if(e[2]==='perc'){var sg=a.x<0?-1:1; k1=0.22*sg; k2=-0.08*sg;}
   if(e[2]==='up'){k1=0.05+h*0.06;k2=-0.05;}
+  if(e[2]==='in'&&(e[1]==='conception'||e[1]==='dg_conc')){k1=0.24;k2=0.14;}   /* fan away from the line to emotion */
   return [a.x+dx/3+nx*len*k1, a.y+dy/3+ny*len*k1, a.z+(b.z-a.z)/3,
           a.x+dx*2/3+nx*len*k2, a.y+dy*2/3+ny*len*k2, a.z+(b.z-a.z)*2/3];
 }
@@ -450,7 +451,7 @@ function draw(ts){
   CT.forEach(function(c){ c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.strokeStyle='#fff'; c.lineCap='round'; c.lineJoin='round'; });
   if(Math.abs(zs-lqZ)>0.05){ lqZ=zs; for(k=0;k<LB.length;k++){
     LB[k][0].setAttribute('stdDeviation',Math.max(0.45,MELT[k]*zs).toFixed(2));
-    LB[k][1].setAttribute('stdDeviation',Math.max(0.55,(MELT[k]+0.05)*zs).toFixed(2)); } }
+    LB[k][1].setAttribute('stdDeviation',Math.max(0.8,(MELT[k]>1?2.6:1.0)*zs).toFixed(2)); } }   /* wide lines get a wide, rounded crown */
   var HL=lit(), A,B,cc,j,u,w,c,sig;
   /* every connection is one unbroken thread on its own layer, narrowing toward where it arrives */
   for(i=0;i<EDGES.length;i++){
@@ -489,7 +490,7 @@ function draw(ts){
     c=CT[lay]; c.globalAlpha=a;
     var rad=0.95*tier*zs*q.d;
     if(p.edge){ var uu=p.cu||0, m0=nw(e[0]), m1=nw(e[1]); m0=Math.min(m0,m1*1.35); m1=Math.min(m1,m0*1.35); rad=(m0+(m1-m0)*uu)*0.36*zs*q.d; }   /* drops match the line they ride */
-    if(p.kind==='bulb') rad*=(p.edge&&EDGES[p.e][2]==='up')?1:1.9;   /* the spine stays smooth; bulbs only on the branches */
+    if(p.kind==='bulb') rad*=(p.edge&&Math.max(NW[EDGES[p.e][0]]||2,NW[EDGES[p.e][1]]||2)<3.2)?1.6:1;   /* bulbs only on the fine branches */
     c.beginPath(); c.arc(q.x,q.y,rad,0,6.2832); c.fill();
   }
   CT.forEach(function(c){ c.globalAlpha=1; });
