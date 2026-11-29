@@ -234,13 +234,13 @@ var CARD={
  /* the five ever-present factors (Gelug) arrive inside every one of these */
  emotion:'a sense and a thought, intertwined', conception:'existence created', recognition:'i exist',
  association:'what does it mean to exist?', watching:'seeing all of this',
- wA:'special insight (vipashyana) · reflexive awareness: it sees itself, and makes thoughts and actions',
- wN:'only experiences · knows what it perceives directly, without concepts, like yogic direct perception',
- idea:'made from what arrives, before conception',
- k7:'taking a thing to be what it is not', k6:'the mind goes two ways and does not land',
- k5:'it appeared clearly, and went unnoticed', k4:'right, without yet knowing why',
- k2:'knowing by reasoning', k3:'holding what was just known in place', k1:'the eye sees blue before "blue" arrives',
- dg_rec:'there is a dog', dg_conc:'a dog, as a thing', dg_emo:'what a dog feels like to you',
+ wA:'special insight · creates thoughts and actions',
+ wN:'calm abiding · only experiences',
+ idea:'made from what arrives',
+ k7:'taking a thing to be what it is not', k6:'two ways, and no landing',
+ k5:'clear, and unnoticed', k4:'right, without yet knowing why',
+ k2:'knowing by reasoning', k3:'holding what was just known', k1:'seeing blue before "blue"',
+ dg_rec:'there is a dog', dg_conc:'a dog, as a thing', dg_emo:'how a dog feels to you',
  dg_taste:'a dog, tasted', dg_hear:'a dog, heard', dg_see:'a dog, seen', dg_feel:'a dog, felt',
  dg_smell:'a dog, smelled', dg_think:'a dog, thought about',
  dog1:'a particular dog', dog2:'a particular dog', dog3:'a particular dog',
@@ -519,11 +519,22 @@ function labels(){
     claim(lx0+lw/2,ly0,lw,bh);
     nd.tx0=lx0-gap; nd.tx1=lx0+lw+4; nd.ty0=ly0-bh/2; nd.ty1=ly0+bh/2;   /* where its name is, for hovering */
     say(lbl,lx0,ly0);
+    var capA=Math.max(0,Math.min(1,(zoom-0.95)/0.3));   /* captions arrive as you come closer */
+    if(capA>0.02&&CARD[nd.id]){   /* what it is, as one line under its name */
+      var cf=Math.max(11.5,fs*0.8), f0=octx.font;
+      octx.font='400 '+cf.toFixed(1)+'px '+TXT;
+      var cw=octx.measureText(CARD[nd.id]).width, cy2=ly0+bh*0.5+cf*0.7;
+      if(free(lx0+cw/2,cy2,cw,cf*1.3)){
+        octx.fillStyle=white(0.66*capA*appear); say(CARD[nd.id],lx0,cy2);
+        claim(lx0+cw/2,cy2,cw,cf*1.3);
+      }
+      octx.font=f0;
+    }
   }
 }
 
 function hud(){ /* how to get around, and nothing else */
-  hudEl.innerHTML='<b>Drag</b> to move<br><b>Scroll</b> to zoom<br><b>Click</b> anything to open it';
+  hudEl.innerHTML='<b>Drag</b> to move<br><b>Scroll</b> to zoom in and read';
 }
 
 /* ---------- opening something ---------- */
@@ -575,8 +586,7 @@ function hit(mx,my){
 }
 cv.addEventListener('click',function(e){
   if(moved>6) return;
-  var r=cv.getBoundingClientRect(),id=hit(e.clientX-r.left,e.clientY-r.top);
-  if(id) open(id); else out();
+  /* no cards: the caption shows on hover instead */
 });
 cv.addEventListener('pointerdown',function(e){
   drag=true; moved=0; lx=e.clientX; ly=e.clientY;
@@ -584,7 +594,7 @@ cv.addEventListener('pointerdown',function(e){
 });
 cv.addEventListener('pointermove',function(e){
   var r=cv.getBoundingClientRect();
-  if(!drag){ hover=hit(e.clientX-r.left,e.clientY-r.top); cv.style.cursor=hover?'pointer':'grab'; return; }
+  if(!drag){ return; }   /* hovering does nothing for now */
   var dx=e.clientX-lx,dy=e.clientY-ly; moved+=Math.abs(dx)+Math.abs(dy);
   pxT-=dx/(SC*zoom); pyT-=dy/(SC*zoom); px=pxT; py=pyT;
   lx=e.clientX; ly=e.clientY;
