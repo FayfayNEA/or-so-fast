@@ -38,12 +38,9 @@ It ascends. Read it bottom to top.
   conceptualisation. Then **recognition** (i exist), then **association** (what
   does it mean to exist?), then **watching** (seeing all of this).
 - **The two watchings sit beside watching, not above it.**
-  - **Analytical** is special insight (*vipashyana*) and reflexive awareness
-    (*rang rig*): self-referential, it makes thoughts and actions, and feeds back
-    into emotion, recognition and association. It does not make new
-    existence, so nothing returns to conception.
-  - **Non-analytical** only experiences. It knows what it perceives directly,
-    without concepts, like yogic direct perception, and its one connection is to
+  - **Analytical** is conceptual awareness. It feeds back into emotion,
+    recognition and association, and nothing returns to conception.
+  - **Non-analytical** is non-conceptual awareness. Its one connection is to
     direct perception.
 
 ## How existence is perceived
