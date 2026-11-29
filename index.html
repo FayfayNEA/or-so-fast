@@ -480,11 +480,18 @@ function draw(ts){
     }
   }
   /* every node gets its own bead of mercury, so each line clearly ends somewhere */
+  /* each node is a hub sized to hold every line that reaches it: the more lines and the heavier
+     they are, the bigger the drop, so the lines visibly plug into it instead of bunching up */
+  var deg={}, wmax={};
+  for(i=0;i<EDGES.length;i++){ e=EDGES[i]; if(!edgeOn(e)||Math.min(dim(e[0]),dim(e[1]))<=0.02) continue;
+    var m0=nw(e[0]), m1=nw(e[1]); m0=Math.min(m0,m1*1.35); m1=Math.min(m1,m0*1.35);
+    deg[e[0]]=(deg[e[0]]||0)+1; deg[e[1]]=(deg[e[1]]||0)+1;
+    wmax[e[0]]=Math.max(wmax[e[0]]||0,m0*0.62); wmax[e[1]]=Math.max(wmax[e[1]]||0,m1*0.62); }
   for(i=0;i<NODES.length;i++){
     var nd=NODES[i]; a=dim(nd.id); if(a<=0.02) continue;
     q=proj(nd.x,nd.y,nd.z); if(!q) continue;
-    var big=(nd.k==='rung'||nd.k==='hub');
-    ctx.globalAlpha=a; ctx.beginPath(); ctx.arc(q.x,q.y,Math.max(3.4,(nw(nd.id)*0.5+2.2)*zs*q.d),0,6.2832); ctx.fill();
+    var hubR=(0.6*(wmax[nd.id]||1)+2.2*Math.sqrt(deg[nd.id]||1))*zs*q.d;
+    ctx.globalAlpha=a; ctx.beginPath(); ctx.arc(q.x,q.y,Math.max(3.4,hubR),0,6.2832); ctx.fill();
   }
   /* drops flow along each thread on the same layer; cell bodies and spurs sit on the ladder layer */
   for(i=0;i<P.length;i++){
