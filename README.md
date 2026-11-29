@@ -79,7 +79,8 @@ removed without destroying the idea of a dog.
 **Model** shows only what a model has. Everything it lacks disappears.
 
 - Present: thinking, an idea, conception, recognition, association, wrong
-  cognition, inference, subsequent cognition.
+  cognition (often), doubt, correct assumption (a lucky guess), inference,
+  subsequent cognition. Not indeterminate perception.
 - A model can see and hear, but only as subsequent cognition, never as direct
   perception, so seeing and hearing connect only to subsequent cognition.
 - A model's wrong cognition lands in its thinking and what it conceives.
