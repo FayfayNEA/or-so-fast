@@ -377,6 +377,24 @@ function draw(ts){
   if(Math.abs(zs-lqZ)>0.05){ lqZ=zs; lqBlur.setAttribute('stdDeviation',Math.max(0.6,1.7*zs).toFixed(2)); lqH.setAttribute('stdDeviation',Math.max(0.7,1.6*zs).toFixed(2)); }
   ctx.fillStyle='#fff';
   var HL=lit(), far=Math.max(0,Math.min(1,(zoom-0.55)/0.55)), tier;
+  /* every connection is first laid as one unbroken thread from node to node, so nothing
+     ever floats loose; the drops below then flow along it and swell it in places.
+     The thread is never thinner than the melt can hold, or it would break into beads. */
+  var sig=Math.max(0.6,1.7*zs), A,B,cc,j,u,w;
+  ctx.strokeStyle='#fff'; ctx.lineCap='round'; ctx.lineJoin='round';
+  for(i=0;i<EDGES.length;i++){
+    e=EDGES[i]; if(!edgeOn(e)) continue;
+    a=Math.min(dim(e[0]),dim(e[1])); if(a<=0.02) continue;
+    if(HL&&!(e[0]===HL.c||e[1]===HL.c)) continue;
+    A=node(e[0]); B=node(e[1]); cc=ctrl(i); tier=TIER[e[2]]||0.8;
+    ctx.beginPath();
+    for(j=0;j<=28;j++){
+      u=j/28; q=proj(bez(A.x,cc[0],cc[3],B.x,u),bez(A.y,cc[1],cc[4],B.y,u),bez(A.z,cc[2],cc[5],B.z,u));
+      if(!q) continue; if(j===0) ctx.moveTo(q.x,q.y); else ctx.lineTo(q.x,q.y);
+    }
+    w=Math.max(0.95*sig, 2.3*tier*zs);   /* the spine reads clearly thicker than the hairlines */
+    ctx.globalAlpha=a; ctx.lineWidth=w; ctx.stroke();
+  }
   for(i=0;i<P.length;i++){
     p=P[i];
     if(p.edge){ e=EDGES[p.e]; if(!edgeOn(e)) continue; a=Math.min(dim(e[0]),dim(e[1])); tier=TIER[e[2]]||0.8;
