@@ -86,8 +86,8 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 <div id="bar">
   <button id="bMind" aria-pressed="true">Mind</button>
   <button id="bModel" aria-pressed="false">Model</button>
-  <button id="bWords" aria-pressed="true">words</button>
   <button id="bAll">Whole board</button>
+  <button id="bWords" aria-pressed="true">words on</button>
 </div>
 <div id="panel">
   <h2 id="pT"></h2><p class="gl" id="pG"></p><div id="pB"></div></div>
@@ -613,7 +613,7 @@ function labels(){
     nd.tx0=bx-lw/2-4+LOFF.x; nd.tx1=bx+lw/2+4+LOFF.x; nd.ty0=ly0-bh/2+LOFF.y; nd.ty1=ly0+bh/2+LOFF.y;   /* where its name is, for clicking */
     if(drift>1.5){   /* a fine thread from the name back down to its dot, so you can see which is which */
       var ax=Math.max(bx-lw/2,Math.min(bx+lw/2,q.x-LOFF.x)), ay=Math.max(ly0-bh/2,Math.min(ly0+bh/2,q.y-LOFF.y));
-      octx.save(); octx.shadowBlur=0; octx.strokeStyle='rgba(14,14,16,'+(Math.min(1,drift/8)*0.45*near).toFixed(3)+')'; octx.lineWidth=0.8;
+      octx.save(); octx.shadowBlur=0; octx.strokeStyle='rgba(14,14,16,'+(Math.min(1,drift/4)*0.4*near).toFixed(3)+')'; octx.lineWidth=0.8;
       octx.beginPath(); octx.moveTo(ax,ay); octx.lineTo(q.x-LOFF.x,q.y-LOFF.y); octx.stroke(); octx.restore();
       octx.shadowColor='rgba(243,245,247,0.95)'; octx.shadowBlur=10; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
     }
@@ -663,7 +663,7 @@ function whole(){
   var zx=W/((ALL.x1-ALL.x0+pad*2)*SC), zy=H/((ALL.y1-ALL.y0+pad*2)*SC);
   zoomT=Math.max(0.3,Math.min(zx,zy));
 }
-document.getElementById('bWords').addEventListener('click',function(e){ e.stopPropagation(); WORDS=!WORDS; this.setAttribute('aria-pressed',String(WORDS)); });
+document.getElementById('bWords').addEventListener('click',function(e){ e.stopPropagation(); WORDS=!WORDS; this.setAttribute('aria-pressed',String(WORDS)); this.textContent=WORDS?'words on':'words off'; });
 bAll.addEventListener('click',function(e){e.stopPropagation();whole();});
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){out();}});
 
@@ -710,7 +710,7 @@ cv.addEventListener('pointermove',function(e){
   if(!drag){ return; }   /* hovering does nothing for now */
   var dx=e.clientX-lx,dy=e.clientY-ly; moved+=Math.abs(dx)+Math.abs(dy);
   pxT-=dx/(SC*zoom); pyT-=dy/(SC*zoom); px=pxT; py=pyT;
-  LV.x+=dx*0.3; LV.y+=dy*0.3;   /* the words, nearer to you, travel a little further */
+  LV.x+=dx*0.12; LV.y+=dy*0.12;   /* the words, nearer to you, travel a little further */
   lx=e.clientX; ly=e.clientY;
 });
 cv.addEventListener('pointerleave',function(){hover=null;});
@@ -742,7 +742,7 @@ function loop(ts){
   var dt=Math.min(42,ts-(last||ts)); last=ts;
   ay=0; ax=0;   /* the board holds still: no sway, no tilt */
   LV.x*=0.86; LV.y*=0.86;
-  LOFF.x+=(Math.max(-18,Math.min(18,LV.x))-LOFF.x)*0.18; LOFF.y+=(Math.max(-18,Math.min(18,LV.y))-LOFF.y)*0.18;
+  LOFF.x+=(Math.max(-7,Math.min(7,LV.x))-LOFF.x)*0.18; LOFF.y+=(Math.max(-7,Math.min(7,LV.y))-LOFF.y)*0.18;
   NOW=ts; step(dt,ts); draw(ts);
   if(focus) placePanel();
   acc+=dt; if(acc>150){hud();acc=0;}
