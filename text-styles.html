@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Or So Fast: Fifty Word Looks</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Geist+Mono:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500;700&family=Inter:wght@400;500;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&family=Syne:wght@500;700&display=swap">
+<style>
+/* Fifty looks for the words on the map: ten faces, each in five treatments.
+   Every tile shows the same three labels over a strip of the liquid. */
+:root{ --ground:#f3f5f7; --ink:#1c2026; --ink-2:#6b7480; --hair:#d5dbe1; color-scheme:light; }
+*{box-sizing:border-box}
+html,body{margin:0;background:#e6eaee;color:var(--ink);font-family:"JetBrains Mono",ui-monospace,monospace}
+header{padding:28px 16px 6px;max-width:1500px;margin:0 auto}
+h1{font-weight:500;font-size:18px;margin:0 0 6px;text-transform:lowercase}
+header p{margin:0;color:var(--ink-2);font-size:13px;line-height:1.6;max-width:62ch;text-transform:lowercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:18px 16px 60px;max-width:1500px;margin:0 auto}
+figure{margin:0}
+.tile{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;border:1px solid var(--hair);background:var(--ground)}
+.tile svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.lab{position:absolute;text-transform:lowercase;white-space:nowrap;line-height:1.1}
+.lab.t{left:50%;top:8%;transform:translateX(-50%);font-size:18px}
+.lab.n{font-size:15px;text-align:center;transform:translateX(-50%)}
+.lab.n small{display:block;font-size:11.5px;margin-top:3px;opacity:.75}
+figcaption{display:flex;gap:8px;align-items:baseline;padding:7px 2px 0;font-size:12px;color:var(--ink-2);text-transform:lowercase}
+figcaption b{font-weight:500;color:var(--ink)}
+</style>
+</head>
+<body>
+<header>
+  <h1>or so fast: fifty word looks</h1>
+  <p>Ten faces, five treatments each: plain ink, soft mercury, deep mercury, chrome, and ink on a pale halo. Tell me the number you like.</p>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="soft" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="0.7" result="h"/>
+    <feDiffuseLighting in="h" surfaceScale="2.4" diffuseConstant="1" lighting-color="#1f242b" result="d"><feDistantLight azimuth="235" elevation="48"/></feDiffuseLighting>
+    <feSpecularLighting in="h" surfaceScale="2.4" specularConstant="0.8" specularExponent="36" lighting-color="#ffffff" result="s"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
+    <feComposite in="d" in2="s" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m"/>
+    <feComposite in="m" in2="SourceGraphic" operator="in"/>
+  </filter>
+  <filter id="deep" x="-5%" y="-10%" width="110%" height="120%" color-interpolation-filters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="h"/>
+    <feDiffuseLighting in="h" surfaceScale="4" diffuseConstant="1" lighting-color="#3a414b" result="d"><feDistantLight azimuth="235" elevation="42"/></feDiffuseLighting>
+    <feSpecularLighting in="h" surfaceScale="4" specularConstant="1.3" specularExponent="26" lighting-color="#ffffff" result="s"><feDistantLight azimuth="225" elevation="55"/></feSpecularLighting>
+    <feSpecularLighting in="h" surfaceScale="4" specularConstant="0.8" specularExponent="16" lighting-color="#6fe6ff" result="s2"><feDistantLight azimuth="30" elevation="30"/></feSpecularLighting>
+    <feComposite in="d" in2="s" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m"/>
+    <feComposite in="m" in2="s2" operator="arithmetic" k1="0" k2="1" k3="1" k4="0" result="m2"/>
+    <feComposite in="m2" in2="SourceGraphic" operator="in"/>
+  </filter>
+  <linearGradient id="merc" gradientUnits="userSpaceOnUse" x1="150" y1="60" x2="260" y2="300">
+    <stop offset="0" stop-color="#cfd5dc"/><stop offset=".45" stop-color="#5d6570"/><stop offset=".8" stop-color="#2b3038"/><stop offset="1" stop-color="#6fe6ff"/>
+  </linearGradient>
+</defs></svg>
+<div class="grid" id="grid"></div>
+<script>
+(function(){
+"use strict";
+var FACES=[
+  ['jetbrains mono','"JetBrains Mono",monospace',500],
+  ['ibm plex mono','"IBM Plex Mono",monospace',500],
+  ['space mono','"Space Mono",monospace',700],
+  ['dm mono','"DM Mono",monospace',500],
+  ['geist mono','"Geist Mono",monospace',500],
+  ['inter','"Inter",sans-serif',500],
+  ['space grotesk','"Space Grotesk",sans-serif',500],
+  ['syne','"Syne",sans-serif',700],
+  ['fraunces','"Fraunces",serif',600],
+  ['instrument serif','"Instrument Serif",serif',400]
+];
+var TREAT=[
+  ['plain ink',     function(el,w){ el.style.color='#1c2026'; }],
+  ['soft mercury',  function(el,w){ el.style.color='#1c2026'; el.style.filter='url(#soft)'; el.style.fontWeight=Math.min(800,w+100); }],
+  ['deep mercury',  function(el,w){ el.style.color='#1c2026'; el.style.filter='url(#deep)'; el.style.fontWeight=Math.min(800,w+200); }],
+  ['chrome',        function(el,w){ el.style.backgroundImage='linear-gradient(180deg,#c3cbd4 0%,#59616c 48%,#1a1e24 78%,#5fd6ee 100%)';
+                                    el.style.webkitBackgroundClip='text'; el.style.backgroundClip='text'; el.style.color='transparent'; el.style.fontWeight=Math.min(800,w+100); }],
+  ['ink on a halo', function(el,w){ el.style.color='#1c2026'; el.style.textShadow='0 0 6px #f3f5f7,0 0 6px #f3f5f7,0 0 3px #f3f5f7'; }]
+];
+/* a strip of the liquid: a spine, two branches, and their dots */
+var LINES='<svg class="lines" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">'+
+  '<path d="M200 70 L200 300" stroke="url(#merc)" stroke-width="9" stroke-linecap="round" fill="none"/>'+
+  '<path d="M200 230 C150 250 90 265 40 300" stroke="url(#merc)" stroke-width="4" fill="none"/>'+
+  '<path d="M200 230 C260 245 330 262 390 280" stroke="url(#merc)" stroke-width="4" fill="none"/>'+
+  '<path d="M0 170 C120 150 260 190 400 150" stroke="#4d545e" stroke-width="1.4" fill="none"/>'+
+  '<circle cx="200" cy="130" r="8" fill="url(#merc)"/><circle cx="200" cy="230" r="9" fill="url(#merc)"/></svg>';
+var grid=document.getElementById('grid'), n=0;
+FACES.forEach(function(f){
+  TREAT.forEach(function(t){
+    n++;
+    var fig=document.createElement('figure'), tile=document.createElement('div'); tile.className='tile';
+    tile.innerHTML=LINES+
+      '<div class="lab t">how existence is perceived</div>'+
+      '<div class="lab n" style="left:50%;top:26%">recognition<small>i exist</small></div>'+
+      '<div class="lab n" style="left:50%;top:59%">emotion<small>a sense and a thought, intertwined</small></div>';
+    tile.querySelectorAll('.lab').forEach(function(el){
+      el.style.fontFamily=f[1]; el.style.fontWeight=f[2];
+      t[1](el,f[2]);
+    });
+    tile.querySelector('.lab.t').style.fontWeight=Math.min(800,f[2]+200);
+    var cap=document.createElement('figcaption');
+    cap.innerHTML='<b>'+String(n).padStart(2,'0')+'</b><span>'+f[0]+' · '+t[0]+'</span>';
+    fig.appendChild(tile); fig.appendChild(cap); grid.appendChild(fig);
+  });
+});
+})();
+</script>
+</body>
+</html>

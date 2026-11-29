@@ -175,8 +175,8 @@ var NODES=[
  {id:'dg_smell',r:'dog',l:'Smelling', g:'', x:2008,y:290,z: 60,k:'gate'},
  {id:'dg_think',r:'dog',l:'Thinking', g:'', x:2180,y:270,z:-60,k:'gate'},
  {id:'dog1',r:'dog',l:'Your first dog',  g:'', x:1290,y:450,z: 30,k:'dog'},
- {id:'dog2',r:'dog',l:'A stray',         g:'', x:1520,y:470,z:-30,k:'dog'},
- {id:'dog3',r:'dog',l:'The one that bit',g:'', x:1750,y:480,z: 30,k:'dog'},
+ {id:'dog2',r:'dog',l:'A dog barking',         g:'', x:1520,y:470,z:-30,k:'dog'},
+ {id:'dog3',r:'dog',l:'A dog that bites you',g:'', x:1750,y:480,z: 30,k:'dog'},
  {id:'dog4',r:'dog',l:'A film dog',      g:'', x:1980,y:470,z:-30,k:'dog'},
  {id:'dog5',r:'dog',l:'A described dog', g:'', x:2210,y:450,z: 30,k:'dog'}
 ];
@@ -214,6 +214,17 @@ var EDGES=[
 var DG=['dg_taste','dg_hear','dg_see','dg_feel','dg_smell','dg_think'];
 DG.forEach(function(g){ EDGES.push([g,'dg_emo','in']); });
 EDGES.push(['dg_think','dg_conc','in'],['dg_emo','dg_conc','up'],['dg_conc','dg_rec','up']);
+/* each particular dog, through the senses Fay named */
+(function(){
+  var D={
+    dog1:['dg_taste','dg_hear','dg_see','dg_feel','dg_smell','dg_think'],   /* your first dog: all six */
+    dog2:['dg_hear','dg_think'],                                            /* a dog barking: hearing and thinking */
+    dog3:['dg_feel','dg_think','dg_hear','dg_see','dg_smell'],              /* a dog that bites you: feeling, thinking, hearing, seeing, smelling */
+    dog4:['dg_see','dg_think'],                                             /* a film dog: seeing and thinking */
+    dog5:['dg_think']                                                       /* a described dog: you'd only think it */
+  };
+  for(var k in D) for(var i=0;i<D[k].length;i++) EDGES.push([k,D[k][i],'feed']);
+})();
 /* the seven, exactly as described */
 (function(){
   var P={
@@ -252,8 +263,7 @@ var CARD={
  dg_rec:'there is a dog', dg_conc:'a dog, as a thing', dg_emo:'how a dog feels to you',
  dg_taste:'a dog, tasted', dg_hear:'a dog, heard', dg_see:'a dog, seen', dg_feel:'a dog, felt',
  dg_smell:'a dog, smelled', dg_think:'a dog, thought about',
- dog1:'a particular dog', dog2:'a particular dog', dog3:'a particular dog',
- dog4:'a particular dog', dog5:'a particular dog'
+ dog1:'', dog2:'', dog3:'', dog4:'', dog5:''
 };
 
 function node(id){for(var i=0;i<NODES.length;i++) if(NODES[i].id===id) return NODES[i]; return null;}
@@ -269,7 +279,7 @@ var BOX={}, ALL={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   for(var i=0;i<REGIONS.length;i++){
     var r=REGIONS[i], b=BOX[r.id];
     if(r.tx!==undefined){ r.cx=r.tx; }
-    else if(b){ r.cx=(b.x0+b.x1)/2; r.ty=b.y0-70; }
+    else if(b){ r.cx=(b.x0+b.x1)/2; r.ty=b.y0-125; }   /* clear of the names that sit above the top dots */
   }
 })();
 
@@ -569,7 +579,7 @@ function labels(){
     rg=REGIONS[i]; if(mode==='model'&&!NODES.some(function(n){return n.r===rg.id&&MODEL[n.id]!=='none';})) continue;
     q=proj(rg.cx,rg.ty,0); if(!q) continue;
     if(q.x<-300||q.x>W+300||q.y<-60||q.y>H+60) continue;
-    octx.font='500 '+Math.round(19*grow)+'px '+TXT;
+    octx.font='600 '+Math.round(27*grow)+'px '+TXT;   /* section titles: their own size, well above the names */
     octx.fillStyle=white(HL?0.45:1);
     say(rg.t,q.x,q.y);
     claim(q.x,q.y,octx.measureText(rg.t).width,30);
@@ -677,9 +687,9 @@ function hit(mx,my){
   /* on a name, that node; otherwise the nearest node within reach */
   var i,nd,best=null,bd=1e9;
   for(i=0;i<NODES.length;i++){ nd=NODES[i];
-    if(nd.tx0!==undefined&&CARD[nd.id]&&mx>=nd.tx0&&mx<=nd.tx1&&my>=nd.ty0&&my<=nd.ty1) return nd.id; }
+    if(nd.tx0!==undefined&&nd.l&&mx>=nd.tx0&&mx<=nd.tx1&&my>=nd.ty0&&my<=nd.ty1) return nd.id; }
   for(i=0;i<NODES.length;i++){
-    nd=NODES[i]; if(nd.sx===undefined||!CARD[nd.id]) continue;
+    nd=NODES[i]; if(nd.sx===undefined||!nd.l) continue;
     if(nd.only&&nd.only!==mode) continue;
     if(mode==='model'&&MODEL[nd.id]==='none') continue;
     var dx=mx-nd.sx,dy=my-nd.sy,d=dx*dx+dy*dy;
