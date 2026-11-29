@@ -334,7 +334,6 @@ var TIER={up:1.6, side:1.05, in:0.75, back:0.6, loop:0.6, perc:0.5, tie:0.45, fe
 var NOW=0;   /* the current frame's time, so curves can breathe */
 function ctrl(ei){
   var e=EDGES[ei],a=node(e[0]),b=node(e[1]);
-  var sway=Math.sin(NOW*0.00035+ei*1.71)*0.05, sway2=Math.sin(NOW*0.00027+ei*2.33)*0.04;
   var dx=b.x-a.x,dy=b.y-a.y,len=Math.sqrt(dx*dx+dy*dy)||1, nx=-dy/len, ny=dx/len;
   var h=((ei*7919)%97)/97-0.5;                       /* each fibre wanders its own way */
   var k1=0.16+h*0.18, k2=-0.10+h*0.14;
@@ -342,7 +341,6 @@ function ctrl(ei){
   if(e[2]==='loop'){k1=0.42;k2=0.18;}
   if(e[2]==='perc'){var sg=a.x<0?-1:1; k1=0.22*sg; k2=-0.08*sg;}
   if(e[2]==='up'){k1=0.05+h*0.06;k2=-0.05;}
-  k1+=sway; k2+=sway2;
   return [a.x+dx/3+nx*len*k1, a.y+dy/3+ny*len*k1, a.z+(b.z-a.z)/3,
           a.x+dx*2/3+nx*len*k2, a.y+dy*2/3+ny*len*k2, a.z+(b.z-a.z)*2/3];
 }
