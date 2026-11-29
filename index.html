@@ -580,14 +580,16 @@ function labels(){
     claim(lx0+lw/2,ly0,lw,bh);
     nd.tx0=lx0-gap; nd.tx1=lx0+lw+4; nd.ty0=ly0-bh/2; nd.ty1=ly0+bh/2;   /* where its name is, for hovering */
     say(lbl,lx0,ly0);
-    var capA=Math.max(0,Math.min(1,(zoom-0.95)/0.3));   /* captions arrive as you come closer */
-    if(capA>0.02&&CARD[nd.id]){   /* what it is, as one line under its name */
-      var cf=Math.max(11.5,fs*0.8), f0=octx.font;
+    /* captions: only when zoomed well in, or straight away for whatever a click lit up */
+    var litMe=HL&&HL.hop[nd.id]!==undefined;
+    var capA=HL?(litMe?1:0):Math.max(0,Math.min(1,(zoom-1.7)/0.35));
+    if(capA>0.02&&CARD[nd.id]){   /* what it is, as one line centred under its name */
+      var cf=Math.max(11.5,fs*0.8), f0=octx.font, ccx=lx0+lw/2;
       octx.font='400 '+cf.toFixed(1)+'px '+TXT;
       var cw=octx.measureText(CARD[nd.id]).width, cy2=ly0+bh*0.5+cf*0.7;
-      if(free(lx0+cw/2,cy2,cw,cf*1.3)){
-        octx.fillStyle=white(0.66*capA*appear); say(CARD[nd.id],lx0,cy2);
-        claim(lx0+cw/2,cy2,cw,cf*1.3);
+      if(litMe||free(ccx,cy2,cw,cf*1.3)){
+        octx.textAlign='center'; octx.fillStyle=white(0.66*capA*appear); say(CARD[nd.id],ccx,cy2);
+        claim(ccx,cy2,cw,cf*1.3); octx.textAlign='left';
       }
       octx.font=f0;
     }
