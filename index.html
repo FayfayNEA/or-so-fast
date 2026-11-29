@@ -24,6 +24,8 @@ html,body{height:100%}
 body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--body);font-size:16px;line-height:1.5;font-weight:300;text-transform:lowercase;-webkit-font-smoothing:antialiased;overflow:hidden}
 #scene,#over{position:fixed;inset:0;width:100%;height:100%;display:block}
 #scene{z-index:0;cursor:grab;touch-action:none;filter:url(#liquid)}
+.liq{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+#lay1{filter:url(#liquid1)} #lay2{filter:url(#liquid2)}
 #scene.grabbing{cursor:grabbing}
 #over{z-index:1;pointer-events:none}
 
@@ -78,6 +80,8 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
   <feComposite in="sh" in2="offb" operator="in" result="shadow"/>
   <feMerge><feMergeNode in="shadow"/><feMergeNode in="metal"/></feMerge>
 </filter></defs></svg>
+<canvas id="lay2" class="liq" aria-hidden="true"></canvas>
+<canvas id="lay1" class="liq" aria-hidden="true"></canvas>
 <canvas id="scene" aria-label="A board of the mind, drawn as liquid metal threads. Full text below for screen readers."></canvas>
 <canvas id="over" aria-hidden="true"></canvas>
 <div id="hud"></div>
@@ -101,6 +105,12 @@ button:focus-visible{outline:1px solid var(--bone-2);outline-offset:-2px}
 <script>
 (function(){
 var cv=document.getElementById('scene'); if(!cv) return;
+/* clone the liquid filter for the two back layers, each with its own melt */
+(function(){ var f=document.getElementById('liquid');
+  [1,2].forEach(function(n){ var c=f.cloneNode(true); c.id='liquid'+n;
+    c.querySelector('#lqBlur').id='lqBlur'+n; c.querySelector('#lqH').id='lqH'+n; f.parentNode.appendChild(c); }); })();
+var L1=document.getElementById('lay1'), L2=document.getElementById('lay2');
+var c1=L1.getContext('2d'), c2=L2.getContext('2d');
 var ctx=cv.getContext('2d');
 var ov=document.getElementById('over'), octx=ov.getContext('2d');
 var hudEl=document.getElementById('hud'), panel=document.getElementById('panel');
@@ -269,7 +279,7 @@ function fit(){
   var dp=Math.min(2,window.devicePixelRatio||1), r=cv.getBoundingClientRect();
   SDPR=dp;
   W=Math.max(1,r.width); H=Math.max(1,r.height);
-  cv.width=Math.round(W*SDPR); cv.height=Math.round(H*SDPR); ctx.setTransform(SDPR,0,0,SDPR,0,0);
+  [[cv,ctx],[L1,c1],[L2,c2]].forEach(function(k){ k[0].width=Math.round(W*SDPR); k[0].height=Math.round(H*SDPR); k[1].setTransform(SDPR,0,0,SDPR,0,0); });
   ov.width=Math.round(W*dp); ov.height=Math.round(H*dp); octx.setTransform(dp,0,0,dp,0,0);
   CX=W/2; CY=H/2; SC=Math.max(0.30,Math.min(W/1500,H/1150));
 }
@@ -280,9 +290,9 @@ function fit(){
 var N=0,P=[];
 function wantN(){ return W<620?4000:(W<1000?7000:11000); }
 function pickEdge(i){   /* heavier fibres carry more signals */
-  var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=FINE[EDGES[j][2]]?0:Math.pow(TIER[EDGES[j][2]]||0.8,1.6);
+  var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=Math.pow(TIER[EDGES[j][2]]||0.8,1.6);
   var t=((i*0.618034)%1)*tot;
-  for(j=0;j<EDGES.length;j++){ t-=FINE[EDGES[j][2]]?0:Math.pow(TIER[EDGES[j][2]]||0.8,1.6); if(t<=0) return j; }
+  for(j=0;j<EDGES.length;j++){ t-=Math.pow(TIER[EDGES[j][2]]||0.8,1.6); if(t<=0) return j; }
   return EDGES.length-1;
 }
 function settle(){ for(var i=0;i<P.length;i++){ var t=place(P[i],0); P[i].x=t[0]; P[i].y=t[1]; P[i].z=t[2]; } }
@@ -316,9 +326,9 @@ function dim(id){
 /* every connection is a fibre: an S-curve with two bends, never a ruled line */
 var WEIGHT={up:0.62, side:0.5, in:0.42, back:0.38, loop:0.38, perc:0.26, tie:0.3, feed:0.26};
 /* how thick each kind of line is drawn, and how many drops it carries */
-var TIER={up:1.45, side:1.0, in:0.7, back:0.5, loop:0.5, perc:0.3, tie:0.45, feed:0.3};
+var TIER={up:1.6, side:1.05, in:0.75, back:0.6, loop:0.6, perc:0.5, tie:0.45, feed:0.42};
 /* the finest relations are drawn as crisp lines, not liquid, so they never melt into each other */
-var FINE={perc:1, feed:1};   /* the spine leads, but stays fine */   /* the spine is heaviest */
+var LAYER={up:0, side:0, back:0, loop:0, in:1, perc:2, feed:2, tie:2};   /* 0 ladder, 1 senses, 2 relations */   /* the spine leads, but stays fine */   /* the spine is heaviest */
 var NOW=0;   /* the current frame's time, so curves can breathe */
 function ctrl(ei){
   var e=EDGES[ei],a=node(e[0]),b=node(e[1]);
@@ -388,53 +398,50 @@ function edgeLit(HL,e){
   if(h0===undefined||h1===undefined) return 0;
   var h=Math.max(h0,h1); return h<=1?1:0.45;
 }
-var lqBlur=document.getElementById('lqBlur'), lqH=document.getElementById('lqH'), lqZ=-1;
+var LB=[[document.getElementById('lqBlur'),document.getElementById('lqH')],
+        [document.getElementById('lqBlur1'),document.getElementById('lqH1')],
+        [document.getElementById('lqBlur2'),document.getElementById('lqH2')]], lqZ=-1;
+var MELT=[1.3,1.05,0.72];   /* the ladder melts thickest, the relations thinnest */
 function draw(ts){
-  ctx.clearRect(0,0,W,H);   /* the ground is the page; the canvas holds only the liquid */
-  var i,p,q,a,e,wt;
-  var zs=Math.max(0.3,Math.min(2.4,zoom/0.8));
-  /* the melt scales with zoom, so threads stay threads close up and far out */
-  if(Math.abs(zs-lqZ)>0.05){ lqZ=zs; lqBlur.setAttribute('stdDeviation',Math.max(0.55,1.3*zs).toFixed(2)); lqH.setAttribute('stdDeviation',Math.max(0.65,1.35*zs).toFixed(2)); }
-  ctx.fillStyle='#fff';
-  var HL=lit(), far=Math.max(0,Math.min(1,(zoom-0.55)/0.55)), tier;
-  /* every connection is first laid as one unbroken thread from node to node, so nothing
-     ever floats loose; the drops below then flow along it and swell it in places.
-     The thread is never thinner than the melt can hold, or it would break into beads. */
-  var sig=Math.max(0.55,1.3*zs), A,B,cc,j,u,w;
-  ctx.strokeStyle='#fff'; ctx.lineCap='round'; ctx.lineJoin='round';
+  var CT=[ctx,c1,c2], i,p,q,a,e,k,lay,tier,zs=Math.max(0.3,Math.min(2.4,zoom/0.8));
+  CT.forEach(function(c){ c.clearRect(0,0,W,H); c.fillStyle='#fff'; c.strokeStyle='#fff'; c.lineCap='round'; c.lineJoin='round'; });
+  if(Math.abs(zs-lqZ)>0.05){ lqZ=zs; for(k=0;k<3;k++){
+    LB[k][0].setAttribute('stdDeviation',Math.max(0.45,MELT[k]*zs).toFixed(2));
+    LB[k][1].setAttribute('stdDeviation',Math.max(0.55,(MELT[k]+0.05)*zs).toFixed(2)); } }
+  var HL=lit(), A,B,cc,j,u,w,c,sig;
+  /* every connection is one unbroken thread on its own layer, narrowing toward where it arrives */
   for(i=0;i<EDGES.length;i++){
     e=EDGES[i]; if(!edgeOn(e)) continue;
     a=Math.min(dim(e[0]),dim(e[1])); if(a<=0.02) continue;
-    if(FINE[e[2]]) continue;
     var el=HL?edgeLit(HL,e):1; if(el<=0) continue;
+    lay=LAYER[e[2]]||0; c=CT[lay]; sig=Math.max(0.45,MELT[lay]*zs);
     A=node(e[0]); B=node(e[1]); cc=ctrl(i); tier=TIER[e[2]]||0.8;
-    w=Math.max(0.95*sig, 2.3*tier*zs*el);   /* the spine reads clearly thicker than the hairlines */
-    ctx.globalAlpha=a;
-    /* drawn in short pieces that narrow toward the end it arrives at */
+    w=Math.max(0.95*sig, 2.3*tier*zs*el);
+    c.globalAlpha=a;
     var prev=null;
     for(j=0;j<=24;j++){
       u=j/24; q=proj(bez(A.x,cc[0],cc[3],B.x,u),bez(A.y,cc[1],cc[4],B.y,u),bez(A.z,cc[2],cc[5],B.z,u));
       if(!q){prev=null;continue;}
-      if(prev){ ctx.lineWidth=Math.max(0.95*sig, w*(1-0.5*u)); ctx.beginPath(); ctx.moveTo(prev.x,prev.y); ctx.lineTo(q.x,q.y); ctx.stroke(); }
+      if(prev){ c.lineWidth=Math.max(0.95*sig, w*(1-0.5*u)); c.beginPath(); c.moveTo(prev.x,prev.y); c.lineTo(q.x,q.y); c.stroke(); }
       prev=q;
     }
   }
+  /* drops flow along each thread on the same layer; cell bodies and spurs sit on the ladder layer */
   for(i=0;i<P.length;i++){
     p=P[i];
-    if(p.edge){ e=EDGES[p.e]; if(!edgeOn(e)||FINE[e[2]]) continue; a=Math.min(dim(e[0]),dim(e[1])); tier=TIER[e[2]]||0.8;
-      if(tier<0.6) a*=0.35+0.65*far;                       /* the finest lines wait until you come closer */
+    if(p.edge){ e=EDGES[p.e]; if(!edgeOn(e)) continue; a=Math.min(dim(e[0]),dim(e[1])); tier=TIER[e[2]]||0.8; lay=LAYER[e[2]]||0;
       if(HL){ var el2=edgeLit(HL,e); a*=el2>0?el2:0.03; } }
-    else { a=dim(NODES[p.n].id); tier=0.9; if(HL&&HL.hop[NODES[p.n].id]===undefined) a*=0.04; }
+    else { a=dim(NODES[p.n].id); tier=0.9; lay=0; if(HL&&HL.hop[NODES[p.n].id]===undefined) a*=0.04; }
     if(a<=0.02) continue;
     q=proj(p.x,p.y,p.z); if(!q) continue;
     if(q.x<-8||q.y<-8||q.x>W+8||q.y>H+8) continue;
-    ctx.globalAlpha=a;
+    c=CT[lay]; c.globalAlpha=a;
     var rad=0.95*tier*zs*q.d;
     if(p.kind==='bulb') rad*=2.1;
     else if(p.kind==='spur') rad*=0.9*(1-0.6*((p.u+ts*p.sp*0.3)%1));
-    ctx.beginPath(); ctx.arc(q.x,q.y,rad,0,6.2832); ctx.fill();
+    c.beginPath(); c.arc(q.x,q.y,rad,0,6.2832); c.fill();
   }
-  ctx.globalAlpha=1;
+  CT.forEach(function(c){ c.globalAlpha=1; });
   labels();
 }
 function wrap(c,txt,maxW){
@@ -458,25 +465,6 @@ var PLACED=[];
 function free(x,y,w,h){ var o={x:x,y:y,w:w+14,h:h}; for(var i=0;i<PLACED.length;i++) if(hits(o,PLACED[i])) return false; return true; }
 function claim(x,y,w,h){ PLACED.push({x:x,y:y,w:w+14,h:h}); }
 function white(a){ return 'rgba(28,32,38,'+Math.max(0,Math.min(1,a)).toFixed(2)+')'; }
-function fine(HL){
-  octx.save(); octx.shadowBlur=0; octx.lineCap='round';
-  for(var i=0;i<EDGES.length;i++){
-    var e=EDGES[i]; if(!FINE[e[2]]||!edgeOn(e)) continue;
-    var a=Math.min(dim(e[0]),dim(e[1])); if(a<=0.02) continue;
-    var el=HL?edgeLit(HL,e):1, on=el>=1;
-    var A=node(e[0]),B=node(e[1]),cc=ctrl(i),q,j,u;
-    octx.beginPath();
-    for(j=0;j<=24;j++){ u=j/24; q=proj(bez(A.x,cc[0],cc[3],B.x,u),bez(A.y,cc[1],cc[4],B.y,u),bez(A.z,cc[2],cc[5],B.z,u));
-      if(!q) continue; if(j===0) octx.moveTo(q.x,q.y); else octx.lineTo(q.x,q.y); }
-    octx.strokeStyle='rgba(70,82,96,'+(a*(HL?(el>0?(on?0.85:0.45):0.06):0.38)).toFixed(3)+')';
-    octx.lineWidth=HL&&on?1.4:0.8; octx.stroke();
-    /* a small bead of light travelling along it, so even the finest line is alive */
-    u=((NOW*0.00006)+i*0.137)%1;
-    q=proj(bez(A.x,cc[0],cc[3],B.x,u),bez(A.y,cc[1],cc[4],B.y,u),bez(A.z,cc[2],cc[5],B.z,u));
-    if(q){ octx.fillStyle='rgba(90,200,230,'+(a*(HL?(el>0?0.9:0.05):0.55)).toFixed(3)+')'; octx.beginPath(); octx.arc(q.x,q.y,1.8,0,6.2832); octx.fill(); }
-  }
-  octx.restore();
-}
 function labels(){
   octx.clearRect(0,0,W,H);
   octx.textBaseline='middle';
@@ -484,7 +472,6 @@ function labels(){
   octx.lineJoin='round'; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
   var i,q,nd,rg,HL=lit(); PLACED.length=0;
   var grow=Math.max(0.9,Math.min(1.35,0.85+0.3*zoom));
-  fine(HL);
   octx.shadowColor='rgba(243,245,247,0.95)'; octx.shadowBlur=10;
   octx.lineJoin='round'; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
   /* region titles: larger, centred over their part of the board */
