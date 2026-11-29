@@ -27,6 +27,7 @@ figure{margin:0;cursor:pointer}
 figcaption{display:flex;gap:8px;align-items:baseline;padding:7px 2px 0;font-size:12px;color:var(--text-2)}
 figcaption b{font-weight:500;color:var(--text)}
 figure.big{grid-column:1/-1}
+h2.round{grid-column:1/-1;font-weight:400;font-size:13px;color:var(--text-2);margin:14px 0 0;letter-spacing:.02em}
 figure.big .tile{aspect-ratio:16/7}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -34,7 +35,7 @@ figure.big .tile{aspect-ratio:16/7}
 <body>
 <header>
   <h1>or so fast: fifty looks</h1>
-  <p>Same network in every tile, different material. Most are liquid metal: dots that melt together like mercury. Click a tile to see it large; click again to shrink. Tell me the number you like.</p>
+  <p>Same network in every tile, different material. Round 2 takes cyan light, slow motion and fine threads and lights them as a rounded liquid. Click a tile to see it large; click again to shrink. Tell me the number you like.</p>
 </header>
 <div class="grid" id="grid"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
@@ -74,6 +75,24 @@ function at(i,u){var a=NODES[E[i][0]],b=NODES[E[i][1]],c=C[i];return [bez(a[0],c
    'goo' melts them flat, 'dot' leaves them as dots, 'glow' adds light.
    base/lights: the metal's body colour and the coloured lights that catch it. */
 var W='#ffffff';
+/* round 2: threads, slow, cyan light, lit as a rounded liquid instead of a flat shape.
+   L: [colour, 'p' x y z | 'd' azimuth elevation, sharpness, strength] */
+var CY='#6fe6ff';
+var ROUND2=[
+ ['cyan threads',              {g:'#0a0c0f', base:'#6d757e', L:[[W,'p',-60,-90,170,46,1.5],[CY,'d',20,28,16,.9]]}],
+ ['cyan threads, wetter',      {g:'#0a0c0f', base:'#646c75', L:[[W,'p',-60,-90,170,70,1.8],[CY,'d',20,28,22,1]], blur:3.4, size:1.9, n:1.7}],
+ ['cyan threads, finer',       {g:'#0a0c0f', base:'#717982', L:[[W,'p',-60,-90,170,50,1.5],[CY,'d',20,28,16,.9]], blur:2.4, size:1.4, n:2}],
+ ['cyan threads, heavier',     {g:'#0a0c0f', base:'#6a727b', L:[[W,'p',-60,-90,170,40,1.4],[CY,'d',20,28,14,.9]], blur:3.8, size:2.2, n:1.4, blob:1.6}],
+ ['cyan and dusk',             {g:'#151019', base:'#716a7a', L:[['#ffe0cc','p',-60,-90,170,46,1.4],[CY,'d',20,28,16,.9],['#c49bff','d',200,30,14,.6]]}],
+ ['cyan oil-slick',            {g:'#0a0b0e', base:'#646d78', L:[[W,'p',-60,-90,170,50,1.4],[CY,'d',20,28,16,.8],['#d39bff','d',150,25,14,.6],['#ffd29b','d',280,25,14,.4]]}],
+ ['cyan threads on graphite',  {g:'#1b1e23', base:'#7a828b', L:[[W,'p',-60,-90,170,46,1.5],[CY,'d',20,28,16,.9]]}],
+ ['cyan threads on navy',      {g:'#0a1226', base:'#6f7a8c', L:[[W,'p',-60,-90,170,46,1.5],[CY,'d',20,28,16,.9]]}],
+ ['cyan threads on silver',    {g:'#cfd5db', base:'#4b535c', L:[[W,'p',-60,-90,170,46,1.6],[CY,'d',20,28,16,.8]]}],
+ ['cyan threads on white',     {g:'#f3f5f7', base:'#59616a', L:[[W,'p',-60,-90,170,46,1.6],[CY,'d',20,28,16,.7]]}],
+ ['deep cyan pool',            {g:'#05090c', base:'#56606b', L:[[W,'p',-60,-90,170,56,1.6],['#3fd3ff','d',20,24,10,1.1]], blob:2}],
+ ['moonlit cyan',              {g:'#070b14', base:'#69768a', L:[['#e4eeff','p',-60,-90,170,50,1.4],[CY,'d',20,28,16,.9],['#7d9bff','d',230,40,10,.5]]}]
+].map(function(l){ var o=l[1]; o.mat='m3'; o.sp=o.sp||.4; o.blur=o.blur||3; o.size=o.size||1.6; o.n=o.n||1.8; return l; });
+
 var LOOKS=[
  ['mercury on black',        {g:'#0b0c0e', mat:'merc', base:'#8d939b', L:[[W,-40,-60,140]]}],
  ['mercury on graphite',     {g:'#1d2025', mat:'merc', base:'#9aa1aa', L:[[W,-40,-60,140]]}],
@@ -134,7 +153,7 @@ function hexRGB(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16)/255,par
 function addFilter(id,o){
   var blur=o.blur||2.6, kids=[
     el('feGaussianBlur',{in:'SourceGraphic',stdDeviation:blur,result:'b'}),
-    el('feColorMatrix',{in:'b',mode:'matrix',values:'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -6',result:'goo'})];
+    el('feColorMatrix',{in:'b',mode:'matrix',values:o.mat==='m3'?'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -3.6':'1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -6',result:'goo'})];
   if(o.mat==='merc'){
     var bc=hexRGB(o.base);
     kids.push(el('feGaussianBlur',{in:'goo',stdDeviation:Math.max(1.6,blur*0.55),result:'soft'}));
@@ -155,34 +174,61 @@ function addFilter(id,o){
     kids.push(el('feComposite',{in:'rc',in2:'rim',operator:'in',result:'rimc'}));
     kids.push(el('feMerge',{},[el('feMergeNode',{in:last}),el('feMergeNode',{in:'rimc'})]));
   }
+  if(o.mat==='m3'){
+    /* round, wet, lit: height from the melted shape, shaded by diffuse light,
+       then sharp highlights, then a soft shadow on the ground beneath */
+    kids.push(el('feGaussianBlur',{in:'goo',stdDeviation:Math.max(2,blur*0.9),result:'h'}));
+    kids.push(el('feDiffuseLighting',{in:'h',surfaceScale:7,diffuseConstant:1.05,'lighting-color':o.base,result:'diff'},
+      [el('feDistantLight',{azimuth:235,elevation:42})]));
+    kids.push(el('feFlood',{'flood-color':o.base,'flood-opacity':0.35,result:'amb'}));
+    kids.push(el('feComposite',{in:'diff',in2:'amb',operator:'arithmetic',k1:0,k2:1,k3:0.55,k4:0,result:'body'}));
+    var lastm='body';
+    o.L.forEach(function(l,j){
+      var light=l[1]==='p'?el('fePointLight',{x:l[2],y:l[3],z:l[4]}):el('feDistantLight',{azimuth:l[2],elevation:l[3]});
+      var ex=l[1]==='p'?l[5]:l[4], k=l[1]==='p'?l[6]:l[5];
+      kids.push(el('feSpecularLighting',{in:'h',surfaceScale:7,specularConstant:k,specularExponent:ex,'lighting-color':l[0],result:'s'+j},[light]));
+      kids.push(el('feComposite',{in:lastm,in2:'s'+j,operator:'arithmetic',k1:0,k2:1,k3:1,k4:0,result:'m'+j}));
+      lastm='m'+j;
+    });
+    kids.push(el('feComposite',{in:lastm,in2:'goo',operator:'in',result:'metal'}));
+    kids.push(el('feOffset',{in:'goo',dx:0,dy:3,result:'off'}));
+    kids.push(el('feGaussianBlur',{in:'off',stdDeviation:3,result:'offb'}));
+    kids.push(el('feFlood',{'flood-color':'#000','flood-opacity':0.45,result:'sh'}));
+    kids.push(el('feComposite',{in:'sh',in2:'offb',operator:'in',result:'shadow'}));
+    kids.push(el('feMerge',{},[el('feMergeNode',{in:'shadow'}),el('feMergeNode',{in:'metal'})]));
+  }
   defs.appendChild(el('filter',{id:id,x:'-10%',y:'-10%',width:'120%',height:'120%','color-interpolation-filters':'sRGB'},kids));
 }
 
 /* ---------- tiles ---------- */
-var grid=document.getElementById('grid'), tiles=[];
-LOOKS.forEach(function(look,i){
-  var o=look[1], id='f'+i;
-  if(o.mat==='merc'||o.mat==='goo') addFilter(id,o);
+var grid=document.getElementById('grid'), tiles=[], ALLL=[], fi=0;
+function head(t){ var h=document.createElement('h2'); h.textContent=t; h.className='round'; grid.appendChild(h); }
+function build(list,prefix){ list.forEach(function(look,i){ tile(look,prefix+String(i+1).padStart(2,'0')); }); }
+head('round 2 · cyan, slow, threads, in 3D'); build(ROUND2,'');
+head('round 1 · fifty looks'); build(LOOKS,'');
+function tile(look,num){
+  var o=look[1], id='f'+(fi++);
+  if(o.mat==='merc'||o.mat==='goo'||o.mat==='m3') addFilter(id,o);
   var fig=document.createElement('figure');
   var t=document.createElement('div'); t.className='tile'; t.style.background=o.g;
   var cv=document.createElement('canvas');
-  if(o.mat==='merc'||o.mat==='goo') cv.style.filter='url(#'+id+')';
+  if(o.mat==='merc'||o.mat==='goo'||o.mat==='m3') cv.style.filter='url(#'+id+')';
   t.appendChild(cv); fig.appendChild(t);
   var cap=document.createElement('figcaption');
-  cap.innerHTML='<b>'+String(i+1).padStart(2,'0')+'</b><span>'+look[0]+'</span>';
+  cap.innerHTML='<b>'+(o.mat==='m3'?'r2-':'')+num+'</b><span>'+look[0]+'</span>';
   fig.appendChild(cap); grid.appendChild(fig);
   var T={cv:cv,ctx:cv.getContext('2d'),o:o,vis:false,P:[],w:0,h:0};
   fig.addEventListener('click',function(){fig.classList.toggle('big');requestAnimationFrame(function(){size(T);});});
   tiles.push(T);
-});
+}
 
 /* particles: most ride the fibres, the rest pool at the nodes; heavier fibres carry more */
 function seed(T){
-  var o=T.o, n=Math.round((o.mat==='merc'||o.mat==='goo'?1300:600)*(o.n||1)), tot=0; E.forEach(function(e){tot+=e[2];});
+  var o=T.o, even=(o.mat==='m3'), n=Math.round((o.mat==='merc'||o.mat==='goo'||o.mat==='m3'?1300:600)*(o.n||1)), tot=0; E.forEach(function(e){tot+=even?Math.sqrt(e[2]):e[2];});
   var keys=Object.keys(NODES); T.P=[];
   for(var i=0;i<n;i++){
     if(i%6===0){ T.P.push({node:keys[i%keys.length],ph:Math.random()*6.28,r:Math.random()}); continue; }
-    var t=Math.random()*tot,j=0; for(;j<E.length;j++){t-=E[j][2]; if(t<=0) break;}
+    var t=Math.random()*tot,j=0; for(;j<E.length;j++){t-=even?Math.sqrt(E[j][2]):E[j][2]; if(t<=0) break;}
     T.P.push({e:Math.min(j,E.length-1),u:Math.random(),sp:0.00006+Math.random()*0.00008,j1:Math.random()-0.5,j2:Math.random()-0.5});
   }
 }
@@ -199,7 +245,7 @@ function draw(T,ts){
   var o=T.o, c=T.ctx, w=T.w, h=T.h; if(!w) return;
   var s=Math.min(w/480,h/340), cx=w/2, cy=h/2+4;
   c.clearRect(0,0,w,h);
-  var metal=(o.mat==='merc'||o.mat==='goo');
+  var metal=(o.mat==='merc'||o.mat==='goo'||o.mat==='m3');
   c.globalCompositeOperation=o.mat==='glow'?'lighter':'source-over';
   var base=(o.size||(metal?3.4:1.2))*Math.max(0.75,s*1.15), sp=o.sp||1;
   for(var i=0;i<T.P.length;i++){
@@ -212,10 +258,10 @@ function draw(T,ts){
       x=q[0]+p.j1*3; y=q[1]+p.j2*3;
       if(o.drip) y+=Math.sin(u*Math.PI)*6*Math.sin(ts*0.002+p.e);
     }
-    var X=cx+x*s, Y=cy+y*s, rad=base*(0.55+0.6*wt);
+    var X=cx+x*s, Y=cy+y*s, rad=base*(o.mat==='m3'?(0.8+0.35*wt):(0.55+0.6*wt));
     var col=o.col||'#fff';
     if(col==='iri') col=iri(x,y,ts,false); else if(col==='iri-d') col=iri(x,y,ts,true);
-    c.fillStyle=metal&&o.mat==='merc'?'#fff':col;
+    c.fillStyle=metal&&o.mat!=='goo'?'#fff':col;
     c.globalAlpha=metal?1:(o.mat==='glow'?0.55:0.8)*(0.45+0.55*wt);
     if(o.mat==='merc'&&o.alpha) c.globalAlpha=o.alpha;
     c.beginPath(); c.arc(X,Y,rad,0,6.2832); c.fill();
