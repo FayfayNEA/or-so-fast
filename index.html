@@ -12,12 +12,12 @@
    recognition, recognition allows association, and watching sees all of it and reaches
    back down so an idea can be found again and changed. */
 :root{
-  --ink:#171612; --bone:#f1ece0; --bone-2:#c9c2b2; --bone-3:#8f887a; --bone-4:#4d483f;
-  --hair:#2c2a23; --glass:rgba(23,22,18,0.94);
+  --ink:#dfe3e7; --bone:#1c2026; --bone-2:#48515b; --bone-3:#7b858f; --bone-4:#a9b1b9;
+  --hair:#c2c9d0; --glass:rgba(234,237,240,0.94);
   /* one face for everything, words and digits alike: monospaced, a little machine-like */
   --body:"JetBrains Mono",ui-monospace,Menlo,monospace;
   --display:var(--body); --mono:var(--body);
-  color-scheme:dark;
+  color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
@@ -29,12 +29,12 @@ body{margin:0;background:var(--ink);color:var(--bone);font-family:var(--body);fo
 
 #hud{position:fixed;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));left:max(18px,env(safe-area-inset-left,0px));
   font-family:var(--body);font-size:13px;line-height:1.75;color:var(--bone-2);
-  pointer-events:none;max-width:21rem;background:rgba(23,22,18,.9);padding:8px 12px;margin:-8px -12px;border-radius:12px}
+  pointer-events:none;max-width:21rem;background:rgba(234,237,240,.9);padding:8px 12px;margin:-8px -12px;border-radius:12px}
 #hud b{font-weight:inherit;color:inherit}
 #hud .on{color:var(--bone)} #hud .off{color:var(--bone-4)}
 
 #bar{position:fixed;z-index:3;top:calc(18px + env(safe-area-inset-top,0px));right:max(18px,env(safe-area-inset-right,0px));display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
-button{appearance:none;text-transform:lowercase;border-radius:12px;background:rgba(23,22,18,.85);border:1px solid var(--hair);color:var(--bone-3);
+button{appearance:none;text-transform:lowercase;border-radius:12px;background:rgba(234,237,240,.85);border:1px solid var(--hair);color:var(--bone-3);
   font-family:var(--body);font-size:13px;padding:7px 15px;cursor:pointer}
 button:hover{color:var(--bone);border-color:var(--bone-4)}
 button[aria-pressed="true"]{color:var(--bone);border-color:var(--bone-3)}
@@ -87,7 +87,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- regions of the board ---------- */
 var REGIONS=[
- {id:'perc',   t:'How existence is perceived', tx:0, ty:-700},
+ {id:'perc',   t:'How existence is perceived', tx:0, ty:-430},
  {id:'dog',    t:'A dog'}
 ];
 
@@ -111,13 +111,13 @@ var NODES=[
  {id:'wN',r:'ladder',l:'Non-analytical', g:'only experiences',           x: 420,y:-320,z:-60,k:'watch'},
 
  /* the seven, split: the three that mislead on the left, the four that know on the right */
- {id:'k7',r:'perc',l:'Wrong cognition',          g:'log shes',          x:-860,y:-200,z: 50,k:'leaf'},
- {id:'k6',r:'perc',l:'Doubt',                    g:'the tshom',         x:-860,y:  10,z:-50,k:'leaf'},
- {id:'k5',r:'perc',l:'Indeterminate perception', g:'snang la ma nges pa',x:-860,y: 220,z: 50,k:'leaf'},
- {id:'k4',r:'perc',l:'Correct assumption',       g:'yid dpyod',         x: 860,y:-260,z:-50,k:'leaf'},
- {id:'k2',r:'perc',l:'Inference',                g:'rjes dpag',         x: 860,y: -80,z: 50,k:'leaf'},
- {id:'k3',r:'perc',l:'Subsequent cognition',     g:'bcad shes',         x: 860,y: 100,z:-50,k:'leaf'},
- {id:'k1',r:'perc',l:'Direct perception',        g:'mngon sum',         x: 860,y: 280,z: 50,k:'leaf'},
+ {id:'k7',r:'perc',l:'Wrong cognition',          g:'log shes',          x:-720,y:-200,z: 50,k:'leaf'},
+ {id:'k6',r:'perc',l:'Doubt',                    g:'the tshom',         x:-720,y:  10,z:-50,k:'leaf'},
+ {id:'k5',r:'perc',l:'Indeterminate perception', g:'snang la ma nges pa',x:-720,y: 220,z: 50,k:'leaf'},
+ {id:'k4',r:'perc',l:'Correct assumption',       g:'yid dpyod',         x: 720,y:-260,z:-50,k:'leaf'},
+ {id:'k2',r:'perc',l:'Inference',                g:'rjes dpag',         x: 720,y: -80,z: 50,k:'leaf'},
+ {id:'k3',r:'perc',l:'Subsequent cognition',     g:'bcad shes',         x: 720,y: 100,z:-50,k:'leaf'},
+ {id:'k1',r:'perc',l:'Direct perception',        g:'mngon sum',         x: 720,y: 280,z: 50,k:'leaf'},
 
  /* an idea comes out of the senses, before conception */
  {id:'idea', r:'idea',l:'An idea', g:'made from what arrives', x:-720,y:470,z:0,k:'hub'},
@@ -217,7 +217,7 @@ var BOX={}, ALL={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
   for(var i=0;i<REGIONS.length;i++){
     var r=REGIONS[i], b=BOX[r.id];
     if(r.tx!==undefined){ r.cx=r.tx; }
-    else if(b){ r.cx=(b.x0+b.x1)/2; r.ty=b.y0-175; }
+    else if(b){ r.cx=(b.x0+b.x1)/2; r.ty=b.y0-70; }
   }
 })();
 
@@ -321,9 +321,15 @@ function step(dt,ts){
     p.x+=(t[0]-p.x)*r; p.y+=(t[1]-p.y)*r; p.z+=(t[2]-p.z)*r;
   }
 }
+/* silver with a slow oil-slick shift: teal, blue, violet, rose; nearer is deeper */
+function iri(x,y,ts,k,a){
+  var h=250+75*Math.sin(x*0.0035+y*0.0026+ts*0.00012);
+  var sat=28+14*k, lum=46-16*k;
+  return 'hsla('+h.toFixed(0)+','+sat.toFixed(0)+'%,'+lum.toFixed(0)+'%,'+Math.max(0,Math.min(1,a)).toFixed(3)+')';
+}
 function rgba(c,a){ return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')'; }
 function draw(ts){
-  ctx.fillStyle='#171612'; ctx.fillRect(0,0,W,H);   /* warm near-black ground */
+  ctx.fillStyle='#dfe3e7'; ctx.fillRect(0,0,W,H);   /* silver ground */
   var i,p,q,a,e,wt;
   var zs=Math.max(0.6,Math.min(2.2,zoom));
   /* cell bodies: a faint warm shadow where each node sits */
@@ -332,11 +338,11 @@ function draw(ts){
     q=proj(nd.x,nd.y,nd.z); if(!q) continue;
     var R=Math.max(5,((nd.k==='rung'||nd.k==='hub')?28:18)*SC*zoom*q.d);
     var g=ctx.createRadialGradient(q.x,q.y,0,q.x,q.y,R);
-    g.addColorStop(0,rgba([236,222,190],0.10*a));
-    g.addColorStop(1,rgba([236,222,190],0));
+    g.addColorStop(0,'rgba(255,255,255,'+(0.75*a).toFixed(3)+')');
+    g.addColorStop(0.55,'rgba(255,255,255,'+(0.18*a).toFixed(3)+')');
+    g.addColorStop(1,'rgba(255,255,255,0)');
     ctx.fillStyle=g; ctx.beginPath(); ctx.arc(q.x,q.y,R,0,6.2832); ctx.fill();
   }
-  ctx.globalCompositeOperation='lighter';
   /* the network is only dots: drifting along each fibre, larger and brighter on the spine */
   for(i=0;i<P.length;i++){
     p=P[i];
@@ -346,10 +352,9 @@ function draw(ts){
     q=proj(p.x,p.y,p.z); if(!q) continue;
     if(q.x<-4||q.y<-4||q.x>W+4||q.y>H+4) continue;
     var k=(q.d-0.70)/0.60; k=k<0?0:(k>1?1:k);
-    ctx.fillStyle=rgba(tone(0.35+k*0.65),(0.35+0.45*wt)*a);
+    ctx.fillStyle=iri(p.x,p.y,ts,k,(0.5+0.4*wt)*a);
     ctx.beginPath(); ctx.arc(q.x,q.y,(0.55+0.6*wt)*zs*q.d,0,6.2832); ctx.fill();
   }
-  ctx.globalCompositeOperation='source-over';
   labels();
 }
 function wrap(c,txt,maxW){
@@ -367,7 +372,7 @@ var TXT='"JetBrains Mono",ui-monospace,Menlo,monospace';   /* the one text face,
 function say(t,x,y){
   t=String(t).toLowerCase();   /* no capitals anywhere on the board */
   var w=octx.measureText(t).width, m=/([\d.]+)px/.exec(octx.font), fs=m?+m[1]:13, f=octx.fillStyle;
-  octx.save(); octx.shadowBlur=0; octx.fillStyle='rgba(23,22,18,0.88)';
+  octx.save(); octx.shadowBlur=0; octx.fillStyle='rgba(234,237,240,0.9)';
   var bw=w+14, bh=fs*1.56, rr=Math.min(12,bh/2);
   octx.beginPath(); octx.roundRect(x-w/2-7, y-fs*0.78, bw, bh, rr); octx.fill();
   octx.restore(); octx.fillStyle=f; octx.fillText(t,x,y);
@@ -376,13 +381,13 @@ function hits(a,b){ return Math.abs(a.x-b.x)*2<a.w+b.w && Math.abs(a.y-b.y)*2<a.
 var PLACED=[];
 function free(x,y,w,h){ var o={x:x,y:y,w:w+14,h:h}; for(var i=0;i<PLACED.length;i++) if(hits(o,PLACED[i])) return false; return true; }
 function claim(x,y,w,h){ PLACED.push({x:x,y:y,w:w+14,h:h}); }
-function white(a){ return 'rgba(246,241,230,'+Math.max(0,Math.min(1,a)).toFixed(2)+')'; }
+function white(a){ return 'rgba(28,32,38,'+Math.max(0,Math.min(1,a)).toFixed(2)+')'; }
 /* detail arrives as you get closer */
 function labels(){
   octx.clearRect(0,0,W,H);
   octx.textAlign='center'; octx.textBaseline='middle';
-  octx.shadowColor='rgba(23,22,18,0.88)'; octx.shadowBlur=6;
-  octx.lineJoin='round'; octx.lineWidth=4; octx.strokeStyle='rgba(23,22,18,0.88)';
+  octx.shadowColor='rgba(234,237,240,0.9)'; octx.shadowBlur=6;
+  octx.lineJoin='round'; octx.lineWidth=4; octx.strokeStyle='rgba(234,237,240,0.9)';
   var i,q,nd,rg; PLACED.length=0;
   /* region titles stay up at every zoom, and grow a little as you close in */
   for(i=0;i<REGIONS.length;i++){
