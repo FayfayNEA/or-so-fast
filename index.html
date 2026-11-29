@@ -292,9 +292,9 @@ function fit(){
 var N=0,P=[];
 function wantN(){ return W<620?4000:(W<1000?7000:11000); }
 function pickEdge(i){   /* heavier fibres carry more signals */
-  var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=Math.pow(TIER[EDGES[j][2]]||0.8,1.6);
+  var tot=EDGES.length,j;
   var t=((i*0.618034)%1)*tot;
-  for(j=0;j<EDGES.length;j++){ t-=Math.pow(TIER[EDGES[j][2]]||0.8,1.6); if(t<=0) return j; }
+  for(j=0;j<EDGES.length;j++){ t-=1; if(t<=0) return j; }
   return EDGES.length-1;
 }
 function settle(){ for(var i=0;i<P.length;i++){ var t=place(P[i],0); P[i].x=t[0]; P[i].y=t[1]; P[i].z=t[2]; } }
@@ -350,6 +350,7 @@ function ctrl(ei){
   if(e[2]==='perc'){var sg=a.x<0?-1:1; k1=0.22*sg; k2=-0.08*sg;}
   if(e[2]==='up'){k1=0.05+h*0.06;k2=-0.05;}
   if(e[2]==='in'&&(e[1]==='conception'||e[1]==='dg_conc')){k1=0.24;k2=0.14;}   /* fan away from the line to emotion */
+  if(e[2]==='in'&&(e[1]==='emotion'||e[1]==='dg_emo')){k1=0.03;k2=-0.02;}       /* nearly straight, so each sense's line is its own spoke */
   return [a.x+dx/3+nx*len*k1, a.y+dy/3+ny*len*k1, a.z+(b.z-a.z)/3,
           a.x+dx*2/3+nx*len*k2, a.y+dy*2/3+ny*len*k2, a.z+(b.z-a.z)*2/3];
 }
