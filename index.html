@@ -111,7 +111,7 @@ var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* ---------- regions of the board ---------- */
 var REGIONS=[
  {id:'perc',   t:'How existence is perceived', tx:0, ty:-430},
- {id:'dog',    t:'How the mind perceives objects'}
+ {id:'dog',    t:'How the mind perceives a dog'}
 ];
 
 /* ---------- nodes ---------- */
@@ -148,20 +148,20 @@ var NODES=[
 
 
  /* a dog: the same ladder, for one concept, fed by particular dogs */
- {id:'dg_rec', r:'dog',l:'Recognition',g:'', x:-1750,y:-50,z:0,k:'rung'},
- {id:'dg_conc',r:'dog',l:'Conception', g:'', x:-1750,y:50,z:0,k:'rung'},
- {id:'dg_emo', r:'dog',l:'Emotion',    g:'', x:-1750,y:150,z:0,k:'rung'},
- {id:'dg_taste',r:'dog',l:'Tasting',  g:'', x:-2180,y:270,z: 60,k:'gate'},
- {id:'dg_hear', r:'dog',l:'Hearing',  g:'', x:-2008,y:290,z:-60,k:'gate'},
- {id:'dg_see',  r:'dog',l:'Seeing',   g:'', x:-1836,y:300,z: 60,k:'gate'},
- {id:'dg_feel', r:'dog',l:'Feeling',  g:'', x:-1664,y:300,z:-60,k:'gate'},
- {id:'dg_smell',r:'dog',l:'Smelling', g:'', x:-1492,y:290,z: 60,k:'gate'},
- {id:'dg_think',r:'dog',l:'Thinking', g:'', x:-1320,y:270,z:-60,k:'gate'},
- {id:'dog1',r:'dog',l:'Your first dog',  g:'', x:-2210,y:450,z: 30,k:'dog'},
- {id:'dog2',r:'dog',l:'A stray',         g:'', x:-1980,y:470,z:-30,k:'dog'},
- {id:'dog3',r:'dog',l:'The one that bit',g:'', x:-1750,y:480,z: 30,k:'dog'},
- {id:'dog4',r:'dog',l:'A film dog',      g:'', x:-1520,y:470,z:-30,k:'dog'},
- {id:'dog5',r:'dog',l:'A described dog', g:'', x:-1290,y:450,z: 30,k:'dog'}
+ {id:'dg_rec', r:'dog',l:'Recognition',g:'', x:1750,y:-50,z:0,k:'rung'},
+ {id:'dg_conc',r:'dog',l:'Conception', g:'', x:1750,y:50,z:0,k:'rung'},
+ {id:'dg_emo', r:'dog',l:'Emotion',    g:'', x:1750,y:150,z:0,k:'rung'},
+ {id:'dg_taste',r:'dog',l:'Tasting',  g:'', x:1320,y:270,z: 60,k:'gate'},
+ {id:'dg_hear', r:'dog',l:'Hearing',  g:'', x:1492,y:290,z:-60,k:'gate'},
+ {id:'dg_see',  r:'dog',l:'Seeing',   g:'', x:1664,y:300,z: 60,k:'gate'},
+ {id:'dg_feel', r:'dog',l:'Feeling',  g:'', x:1836,y:300,z:-60,k:'gate'},
+ {id:'dg_smell',r:'dog',l:'Smelling', g:'', x:2008,y:290,z: 60,k:'gate'},
+ {id:'dg_think',r:'dog',l:'Thinking', g:'', x:2180,y:270,z:-60,k:'gate'},
+ {id:'dog1',r:'dog',l:'Your first dog',  g:'', x:1290,y:450,z: 30,k:'dog'},
+ {id:'dog2',r:'dog',l:'A stray',         g:'', x:1520,y:470,z:-30,k:'dog'},
+ {id:'dog3',r:'dog',l:'The one that bit',g:'', x:1750,y:480,z: 30,k:'dog'},
+ {id:'dog4',r:'dog',l:'A film dog',      g:'', x:1980,y:470,z:-30,k:'dog'},
+ {id:'dog5',r:'dog',l:'A described dog', g:'', x:2210,y:450,z: 30,k:'dog'}
 ];
 var GATES=['taste','hearing','seeing','feeling','smelling','thoughts'];
 var EDGES=[
@@ -247,7 +247,7 @@ var BOX={}, ALL={x0:1e9,y0:1e9,x1:-1e9,y1:-1e9};
 /* ---------- camera: pan and zoom over the board ---------- */
 var W=0,H=0,CX=0,CY=0,SC=1,FOV=1400,ay=0,ax=0;
 var px=0,py=0,pxT=0,pyT=0,zoom=0.5,zoomT=0.5;
-var drag=false,lx=0,ly=0,moved=0,focus=null,mode='mind';
+var drag=false,lx=0,ly=0,moved=0,focus=null,mode='mind',hover=null;
 
 function proj(x,y,z){
   x=(x-px)*SC*zoom; y=(y-py)*SC*zoom; z=z*SC*zoom;
@@ -280,9 +280,9 @@ function fit(){
 var N=0,P=[];
 function wantN(){ return W<620?11000:(W<1000?18000:28000); }
 function pickEdge(i){   /* heavier fibres carry more signals */
-  var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=Math.sqrt(WEIGHT[EDGES[j][2]]||0.5);
+  var tot=0,j; for(j=0;j<EDGES.length;j++) tot+=Math.pow(TIER[EDGES[j][2]]||0.8,1.6);
   var t=((i*0.618034)%1)*tot;
-  for(j=0;j<EDGES.length;j++){ t-=Math.sqrt(WEIGHT[EDGES[j][2]]||0.5); if(t<=0) return j; }
+  for(j=0;j<EDGES.length;j++){ t-=Math.pow(TIER[EDGES[j][2]]||0.8,1.6); if(t<=0) return j; }
   return EDGES.length-1;
 }
 function settle(){ for(var i=0;i<P.length;i++){ var t=place(P[i],0); P[i].x=t[0]; P[i].y=t[1]; P[i].z=t[2]; } }
@@ -314,7 +314,9 @@ function dim(id){
   return m==='has'?1:0;   /* a model has it or it does not */
 }
 /* every connection is a fibre: an S-curve with two bends, never a ruled line */
-var WEIGHT={up:0.62, side:0.5, in:0.42, back:0.38, loop:0.38, perc:0.26, tie:0.3};   /* the spine leads, but stays fine */   /* the spine is heaviest */
+var WEIGHT={up:0.62, side:0.5, in:0.42, back:0.38, loop:0.38, perc:0.26, tie:0.3};
+/* how thick each kind of line is drawn, and how many drops it carries */
+var TIER={up:1.45, side:1.05, in:0.9, back:0.55, loop:0.55, perc:0.38, tie:0.5};   /* the spine leads, but stays fine */   /* the spine is heaviest */
 function ctrl(ei){
   var e=EDGES[ei],a=node(e[0]),b=node(e[1]);
   var dx=b.x-a.x,dy=b.y-a.y,len=Math.sqrt(dx*dx+dy*dy)||1, nx=-dy/len, ny=dx/len;
@@ -358,6 +360,14 @@ function step(dt,ts){
   }
 }
 function rgba(c,a){ return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')'; }
+/* the node in play (hovered, or opened) and its neighbours */
+function lit(){
+  var c=hover||focus; if(!c) return null;
+  var set={}; set[c]=1;
+  for(var i=0;i<EDGES.length;i++){ var e=EDGES[i]; if(!edgeOn(e)) continue;
+    if(e[0]===c) set[e[1]]=1; if(e[1]===c) set[e[0]]=1; }
+  return {c:c,set:set};
+}
 var lqBlur=document.getElementById('lqBlur'), lqH=document.getElementById('lqH'), lqZ=-1;
 function draw(ts){
   ctx.clearRect(0,0,W,H);   /* the ground is the page; the canvas holds only the liquid */
@@ -366,15 +376,18 @@ function draw(ts){
   /* the melt scales with zoom, so threads stay threads close up and far out */
   if(Math.abs(zs-lqZ)>0.05){ lqZ=zs; lqBlur.setAttribute('stdDeviation',Math.max(0.6,1.7*zs).toFixed(2)); lqH.setAttribute('stdDeviation',Math.max(0.7,1.6*zs).toFixed(2)); }
   ctx.fillStyle='#fff';
+  var HL=lit(), far=Math.max(0,Math.min(1,(zoom-0.55)/0.55)), tier;
   for(i=0;i<P.length;i++){
     p=P[i];
-    if(p.edge){ e=EDGES[p.e]; if(!edgeOn(e)) continue; a=Math.min(dim(e[0]),dim(e[1])); wt=WEIGHT[e[2]]||0.5; }
-    else { a=dim(NODES[p.n].id); wt=0.5; }
+    if(p.edge){ e=EDGES[p.e]; if(!edgeOn(e)) continue; a=Math.min(dim(e[0]),dim(e[1])); tier=TIER[e[2]]||0.8;
+      if(tier<0.6) a*=0.35+0.65*far;                       /* the finest lines wait until you come closer */
+      if(HL) a*=(e[0]===HL.c||e[1]===HL.c)?1:0.035; }
+    else { a=dim(NODES[p.n].id); tier=0.9; if(HL&&!HL.set[NODES[p.n].id]) a*=0.04; }
     if(a<=0.02) continue;
     q=proj(p.x,p.y,p.z); if(!q) continue;
     if(q.x<-8||q.y<-8||q.x>W+8||q.y>H+8) continue;
     ctx.globalAlpha=a;
-    var rad=1.05*(0.75+0.3*wt)*zs*q.d;
+    var rad=0.95*tier*zs*q.d;
     if(p.kind==='bulb') rad*=2.1;
     else if(p.kind==='spur') rad*=0.9*(1-0.6*((p.u+ts*p.sp*0.3)%1));
     ctx.beginPath(); ctx.arc(q.x,q.y,rad,0,6.2832); ctx.fill();
@@ -396,71 +409,55 @@ function wrap(c,txt,maxW){
 var TXT='"JetBrains Mono",ui-monospace,Menlo,monospace';   /* the one text face, same as the digits */
 function say(t,x,y){
   t=String(t).toLowerCase();   /* no capitals anywhere on the board */
-  var w=octx.measureText(t).width, m=/([\d.]+)px/.exec(octx.font), fs=m?+m[1]:13, f=octx.fillStyle;
-  octx.save(); octx.shadowBlur=0; octx.fillStyle='rgba(246,247,249,0.9)';
-  var bw=w+14, bh=fs*1.56, rr=Math.min(12,bh/2);
-  octx.beginPath(); octx.roundRect(x-w/2-7, y-fs*0.78, bw, bh, rr); octx.fill();
-  octx.restore(); octx.fillStyle=f; octx.fillText(t,x,y);
+  octx.strokeText(t,x,y); octx.fillText(t,x,y);   /* a soft halo of the ground, no box */
 }
 function hits(a,b){ return Math.abs(a.x-b.x)*2<a.w+b.w && Math.abs(a.y-b.y)*2<a.h+b.h; }
 var PLACED=[];
 function free(x,y,w,h){ var o={x:x,y:y,w:w+14,h:h}; for(var i=0;i<PLACED.length;i++) if(hits(o,PLACED[i])) return false; return true; }
 function claim(x,y,w,h){ PLACED.push({x:x,y:y,w:w+14,h:h}); }
 function white(a){ return 'rgba(28,32,38,'+Math.max(0,Math.min(1,a)).toFixed(2)+')'; }
-/* detail arrives as you get closer */
 function labels(){
   octx.clearRect(0,0,W,H);
-  octx.textAlign='center'; octx.textBaseline='middle';
-  octx.shadowColor='rgba(246,247,249,0.9)'; octx.shadowBlur=6;
-  octx.lineJoin='round'; octx.lineWidth=4; octx.strokeStyle='rgba(246,247,249,0.9)';
-  var i,q,nd,rg; PLACED.length=0;
-  /* region titles stay up at every zoom, and grow a little as you close in */
+  octx.textBaseline='middle';
+  octx.shadowColor='rgba(243,245,247,0.95)'; octx.shadowBlur=10;
+  octx.lineJoin='round'; octx.lineWidth=5; octx.strokeStyle='rgba(243,245,247,0.85)';
+  var i,q,nd,rg,HL=lit(); PLACED.length=0;
+  var grow=Math.max(0.9,Math.min(1.35,0.85+0.3*zoom));
+  /* region titles: larger, centred over their part of the board */
+  octx.textAlign='center';
   for(i=0;i<REGIONS.length;i++){
     rg=REGIONS[i]; if(mode==='model'&&!NODES.some(function(n){return n.r===rg.id&&MODEL[n.id]!=='none';})) continue;
     q=proj(rg.cx,rg.ty,0); if(!q) continue;
     if(q.x<-300||q.x>W+300||q.y<-60||q.y>H+60) continue;
-    octx.font='400 '+(zoom<0.8?15:(zoom<1.4?17:19))+'px '+TXT;
-    octx.fillStyle=white(1);
+    octx.font='500 '+Math.round(19*grow)+'px '+TXT;
+    octx.fillStyle=white(HL?0.45:1);
     say(rg.t,q.x,q.y);
-    claim(q.x,q.y,octx.measureText(rg.t).width,26);
+    claim(q.x,q.y,octx.measureText(rg.t).width,30);
   }
-  if(zoom<0.72) return;
-  var nameA=Math.min(1,(zoom-0.72)/0.15), glossA=Math.min(1,Math.max(0,(zoom-1.15)/0.4));
+  /* node names sit just to the right of their cell, like a note written beside it */
+  octx.textAlign='left';
   for(i=0;i<NODES.length;i++){
     nd=NODES[i]; q=proj(nd.x,nd.y,nd.z); if(!q){nd.sx=undefined;continue;}
-    nd.sx=q.x; nd.sy=q.y; 
-    if(q.x<-120||q.x>W+120||q.y<-50||q.y>H+50) continue;
+    nd.sx=q.x; nd.sy=q.y;
+    if(zoom<0.6) continue;
+    if(q.x<-200||q.x>W+40||q.y<-50||q.y>H+50) continue;
     if(!nd.l) continue;
     if(nd.only&&nd.only!==mode) continue;
     if(mode==='model'&&MODEL[nd.id]==='none'&&focus!==nd.id) continue;   /* Model shows only what a model has */
-    var lit=dim(nd.id), on=(focus===nd.id);
-    var big=(nd.k==='rung'||nd.k==='hub');
-    /* full white; only the Model view dims what a model lacks */
-    var al=(on?1:0.55+lit*0.45)*nameA;
-    octx.font=(on?'500 ':'400 ')+(nd.k==='note'?11.5:(big?13:12))+'px '+TXT;
-    octx.fillStyle=white(al);
-    /* clear the node's own cluster, whatever the zoom */
-    var rad=(big?62:(nd.k==='note'?30:40))*SC*zoom*q.d;
-    var lbl=((mode==='model'&&nd.lm)?nd.lm:nd.l), off=0;   /* the name sits on its own cell */
-    if(nd.k==='note'&&lbl.length>44&&zoom<1.5) lbl=lbl.slice(0,42)+'…';
-    var gls='', showG=false;   /* one word on the board; the panel carries the rest */
-    /* no label draws over another: step up out of the way, or wait until you zoom closer */
-    var lw=octx.measureText(lbl).width;
-    if(showG){ octx.font='11px '+TXT; lw=Math.max(lw,octx.measureText(gls).width);
-      octx.font=(on?'500 ':'400 ')+(nd.k==='note'?11.5:(big?13:12))+'px '+TXT; }
-    var bh=showG?36:19, ly0=null;
-    for(var tr=0;tr<3&&ly0===null;tr++){
-      var cy=q.y-off-tr*(bh+4);
-      if(on||free(q.x,cy-9+bh/2,lw,bh)) ly0=cy;
-    }
+    var big=(nd.k==='rung'||nd.k==='hub'), on=(focus===nd.id||hover===nd.id);
+    var near=HL?(HL.set[nd.id]?1:0.22):1;
+    var appear=Math.min(1,(zoom-0.6)/0.2);
+    var fs=(big?16:14.5)*grow*Math.sqrt(q.d)*(on?1.12:1);
+    octx.font=(on||big?'500 ':'400 ')+fs.toFixed(1)+'px '+TXT;
+    octx.fillStyle=white((on?1:0.88)*near*appear);
+    var lbl=((mode==='model'&&nd.lm)?nd.lm:nd.l).toLowerCase();
+    var lw=octx.measureText(lbl).width, gap=Math.max(9,11*zoom*q.d), lx0=q.x+gap, bh=fs*1.4;
+    /* never over another word: nudge down a line, or wait until you are closer */
+    var ly0=null;
+    for(var tr=0;tr<3&&ly0===null;tr++){ var cy=q.y+tr*(bh+2); if(on||free(lx0+lw/2,cy,lw,bh)) ly0=cy; }
     if(ly0===null) continue;
-    claim(q.x,ly0-9+bh/2,lw,bh);
-    say(lbl,q.x,ly0);
-    if(showG){
-      octx.font='11px '+TXT;
-      octx.fillStyle=white(al*glossA*0.82);
-      say(gls,q.x,ly0+17);
-    }
+    claim(lx0+lw/2,ly0,lw,bh);
+    say(lbl,lx0,ly0);
   }
 }
 
@@ -521,11 +518,12 @@ cv.addEventListener('pointerdown',function(e){
 });
 cv.addEventListener('pointermove',function(e){
   var r=cv.getBoundingClientRect();
-  if(!drag){ cv.style.cursor=hit(e.clientX-r.left,e.clientY-r.top)?'pointer':'grab'; return; }
+  if(!drag){ hover=hit(e.clientX-r.left,e.clientY-r.top); cv.style.cursor=hover?'pointer':'grab'; return; }
   var dx=e.clientX-lx,dy=e.clientY-ly; moved+=Math.abs(dx)+Math.abs(dy);
   pxT-=dx/(SC*zoom); pyT-=dy/(SC*zoom); px=pxT; py=pyT;
   lx=e.clientX; ly=e.clientY;
 });
+cv.addEventListener('pointerleave',function(){hover=null;});
 function dend(){drag=false;cv.classList.remove('grabbing');}
 cv.addEventListener('pointerup',dend); cv.addEventListener('pointercancel',dend);
 cv.addEventListener('wheel',function(e){
