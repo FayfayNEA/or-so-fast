@@ -554,7 +554,12 @@ function labels(){
     say(rg.t,q.x,q.y);
     claim(q.x,q.y,octx.measureText(rg.t).width,30);
   }
-  /* node names sit just to the right of their cell, like a note written beside it */
+  /* where each name sits relative to its dot, as Fay set it out; anything unlisted sits to the right */
+  var POS={k7:'left',k6:'left',k5:'left',taste:'left',idea:'left',wA:'left',
+    watching:'top',association:'top',recognition:'top',conception:'top',emotion:'top',
+    hearing:'bottom',seeing:'bottom',feeling:'bottom',smelling:'bottom',thoughts:'bottom',
+    dg_taste:'left',dg_rec:'top',dg_conc:'top',dg_emo:'top',
+    dg_hear:'bottom',dg_see:'bottom',dg_feel:'bottom',dg_smell:'bottom',dg_think:'bottom'};
   octx.textAlign='left';
   for(i=0;i<NODES.length;i++){
     nd=NODES[i]; q=proj(nd.x,nd.y,nd.z); if(!q){nd.sx=undefined;continue;}
@@ -572,27 +577,31 @@ function labels(){
     octx.font=(on||big?'500 ':'400 ')+fs.toFixed(1)+'px '+TXT;
     octx.fillStyle=white((on?1:0.88)*near*appear);
     var lbl=((mode==='model'&&nd.lm)?nd.lm:nd.l).toLowerCase();
-    var lw=octx.measureText(lbl).width, gap=Math.max(9,11*zoom*q.d), lx0=q.x+gap, bh=fs*1.4;
-    /* never over another word: nudge down a line, or wait until you are closer */
-    var ly0=null;
-    for(var tr=0;tr<3&&ly0===null;tr++){ var cy=q.y+tr*(bh+2); if(on||free(lx0+lw/2,cy,lw,bh)) ly0=cy; }
-    if(ly0===null) continue;
-    claim(lx0+lw/2,ly0,lw,bh);
-    nd.tx0=lx0-gap; nd.tx1=lx0+lw+4; nd.ty0=ly0-bh/2; nd.ty1=ly0+bh/2;   /* where its name is, for hovering */
-    say(lbl,lx0,ly0);
-    /* captions: only when zoomed well in, or straight away for whatever a click lit up */
+    var lw=octx.measureText(lbl).width, gap=Math.max(9,11*zoom*q.d), bh=fs*1.4;
+    var pos=POS[nd.id]||'right';
+    /* the caption, if it shows, sits centred under the name */
     var litMe=HL&&HL.hop[nd.id]!==undefined;
     var capA=HL?(litMe?1:0):Math.max(0,Math.min(1,(zoom-1.7)/0.35));
-    if(capA>0.02&&CARD[nd.id]){   /* what it is, as one line centred under its name */
-      var cf=Math.max(11.5,fs*0.8), f0=octx.font, ccx=lx0+lw/2;
-      octx.font='400 '+cf.toFixed(1)+'px '+TXT;
-      var cw=octx.measureText(CARD[nd.id]).width, cy2=ly0+bh*0.5+cf*0.7;
-      if(litMe||free(ccx,cy2,cw,cf*1.3)){
-        octx.textAlign='center'; octx.fillStyle=white(0.66*capA*appear); say(CARD[nd.id],ccx,cy2);
-        claim(ccx,cy2,cw,cf*1.3); octx.textAlign='left';
-      }
+    var cap=(capA>0.02&&CARD[nd.id])?CARD[nd.id]:'', cf=Math.max(11.5,fs*0.8), capH=cap?cf*1.3:0;
+    /* the name's centre for each side, and which way to step if it would overlap another word */
+    var bx,by,sx=0,sy=bh+2;
+    if(pos==='left'){ bx=q.x-gap-lw/2; by=q.y; }
+    else if(pos==='top'){ bx=q.x; by=q.y-gap-capH-bh*0.5; sy=-(bh+2); }
+    else if(pos==='bottom'){ bx=q.x; by=q.y+gap+bh*0.5; }
+    else { bx=q.x+gap+lw/2; by=q.y; }
+    var ly0=null;
+    for(var tr=0;tr<3&&ly0===null;tr++){ var cy=by+tr*sy; if(on||free(bx,cy,lw,bh)) ly0=cy; }
+    if(ly0===null) continue;
+    claim(bx,ly0,lw,bh);
+    nd.tx0=bx-lw/2-4; nd.tx1=bx+lw/2+4; nd.ty0=ly0-bh/2; nd.ty1=ly0+bh/2;   /* where its name is, for clicking */
+    octx.textAlign='center'; say(lbl,bx,ly0);
+    if(cap){
+      var f0=octx.font; octx.font='400 '+cf.toFixed(1)+'px '+TXT;
+      var cw=octx.measureText(cap).width, cy2=ly0+bh*0.5+cf*0.7;
+      if(litMe||free(bx,cy2,cw,cf*1.3)){ octx.fillStyle=white(0.66*capA*appear); say(cap,bx,cy2); claim(bx,cy2,cw,cf*1.3); }
       octx.font=f0;
     }
+    octx.textAlign='left';
   }
 }
 
